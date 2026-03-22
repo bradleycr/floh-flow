@@ -7,8 +7,8 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
+  title: 'Floh Flow Berlin - Find Flea Markets Now',
+  description: 'Discover all open flea markets in Berlin in real-time. Find the best vintage, furniture, and curated finds nearby.',
   generator: 'v0.app',
   icons: {
     icon: [
