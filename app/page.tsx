@@ -7,24 +7,33 @@ import FilterTags from '@/components/filters/FilterTags';
 import { Market, FilterLayer } from '@/lib/types';
 import { BERLIN_MARKETS, FILTER_LAYERS } from '@/lib/constants';
 import { isMarketOpenNow } from '@/lib/helpers/market-status';
-import { sortMarketsByDistance, getUserLocation, BERLIN_CENTER } from '@/lib/helpers/distance';
+import { sortMarketsByDistance, getUserLocation } from '@/lib/helpers/distance';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 
 export default function Home() {
-  const [markets, setMarkets] = useState<Market[]>(BERLIN_MARKETS);
-  const [filteredMarkets, setFilteredMarkets] = useState<Market[]>(BERLIN_MARKETS);
+  const [markets, setMarkets] = useState<Market[]>([]);
+  const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
   const [activeFilters, setActiveFilters] = useState<FilterLayer[]>([]);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
+  // Initialize markets on client side only
+  useEffect(() => {
+    setMarkets(BERLIN_MARKETS);
+    setFilteredMarkets(BERLIN_MARKETS);
+    setIsLoading(false);
+  }, []);
+
   // Load user location on mount
   useEffect(() => {
     const loadLocation = async () => {
-      const location = await getUserLocation();
-      setUserLocation(location);
-      setIsLoading(false);
+      try {
+        const location = await getUserLocation();
+        setUserLocation(location);
+      } catch (err) {
+        console.error('[v0] Location error:', err);
+      }
     };
 
     loadLocation();
@@ -40,11 +49,13 @@ export default function Home() {
       );
       setMarkets(sorted);
     }
-  }, [userLocation]);
+  }, [userLocation, markets.length]);
 
   // Apply filters and search
   useEffect(() => {
-    let filtered = markets;
+    if (markets.length === 0) return;
+    
+    let filtered = [...markets];
 
     // Filter by search query
     if (searchQuery.trim()) {
@@ -80,7 +91,7 @@ export default function Home() {
 
       // If distances available, sort by distance
       if ('distance' in a && 'distance' in b) {
-        return (a as any).distance - (b as any).distance;
+        return (a as unknown as { distance: number }).distance - (b as unknown as { distance: number }).distance;
       }
 
       return b.popularity_score - a.popularity_score;
@@ -93,6 +104,19 @@ export default function Home() {
   const closedMarkets = filteredMarkets.filter((m) => !isMarketOpenNow(m).isOpen);
 
   const googleMapsEmbedUrl = `https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d77636.98322528928!2d13.405!3d52.52!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!0x47a84e373f35beab:0x42dc8c1095b1d0bb!2m0!3e0&z=12`;
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="container mx-auto px-4 py-6">
+          <div className="flex items-center justify-center h-64">
+            <div className="text-muted-foreground">Loading markets...</div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -126,6 +150,7 @@ export default function Home() {
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
+                title="Berlin Flea Markets Map"
               />
             </div>
           </div>
@@ -164,7 +189,7 @@ export default function Home() {
                   <MarketCard
                     key={market.id}
                     market={market}
-                    distance={('distance' in market) ? (market as any).distance : undefined}
+                    distance={'distance' in market ? (market as unknown as { distance: number }).distance : undefined}
                   />
                 ))}
               </div>
@@ -182,7 +207,7 @@ export default function Home() {
                   <MarketCard
                     key={market.id}
                     market={market}
-                    distance={('distance' in market) ? (market as any).distance : undefined}
+                    distance={'distance' in market ? (market as unknown as { distance: number }).distance : undefined}
                   />
                 ))}
               </div>
@@ -190,7 +215,7 @@ export default function Home() {
           )}
 
           {/* Empty State */}
-          {filteredMarkets.length === 0 && (
+          {filteredMarkets.length === 0 && !isLoading && (
             <div className="text-center py-12">
               <p className="text-muted-foreground text-base">
                 No markets found matching your filters.
