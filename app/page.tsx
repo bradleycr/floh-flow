@@ -8,7 +8,6 @@ import { Market, FilterLayer } from '@/lib/types';
 import { BERLIN_MARKETS, FILTER_LAYERS } from '@/lib/constants';
 import { isMarketOpenNow } from '@/lib/helpers/market-status';
 import { sortMarketsByDistance, getUserLocation } from '@/lib/helpers/distance';
-import { Input } from '@/components/ui/input';
 
 export default function Home() {
   const [markets, setMarkets] = useState<Market[]>([]);
@@ -17,6 +16,7 @@ export default function Home() {
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [showClosed, setShowClosed] = useState(false);
 
   // Initialize markets on client side only
   useEffect(() => {
@@ -31,22 +31,17 @@ export default function Home() {
       try {
         const location = await getUserLocation();
         setUserLocation(location);
-      } catch (err) {
-        console.error('[v0] Location error:', err);
+      } catch {
+        // Silently handle location errors
       }
     };
-
     loadLocation();
   }, []);
 
   // Sort by distance when location is available
   useEffect(() => {
     if (userLocation && markets.length > 0) {
-      const sorted = sortMarketsByDistance(
-        markets,
-        userLocation.lat,
-        userLocation.lng
-      );
+      const sorted = sortMarketsByDistance(markets, userLocation.lat, userLocation.lng);
       setMarkets(sorted);
     }
   }, [userLocation, markets.length]);
@@ -62,9 +57,8 @@ export default function Home() {
       filtered = filtered.filter(
         (m) =>
           m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          m.vibe_tags.some((tag) =>
-            tag.toLowerCase().includes(searchQuery.toLowerCase())
-          )
+          m.vibe_tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
+          m.neighborhood.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
@@ -82,18 +76,11 @@ export default function Home() {
       });
     }
 
-    // Sort: open now first, then by distance, then by popularity
+    // Sort: open now first, then by popularity
     filtered.sort((a, b) => {
       const aOpen = isMarketOpenNow(a).isOpen ? 0 : 1;
       const bOpen = isMarketOpenNow(b).isOpen ? 0 : 1;
-
       if (aOpen !== bOpen) return aOpen - bOpen;
-
-      // If distances available, sort by distance
-      if ('distance' in a && 'distance' in b) {
-        return (a as unknown as { distance: number }).distance - (b as unknown as { distance: number }).distance;
-      }
-
       return b.popularity_score - a.popularity_score;
     });
 
@@ -103,17 +90,13 @@ export default function Home() {
   const openMarkets = filteredMarkets.filter((m) => isMarketOpenNow(m).isOpen);
   const closedMarkets = filteredMarkets.filter((m) => !isMarketOpenNow(m).isOpen);
 
-  const googleMapsEmbedUrl = `https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d77636.98322528928!2d13.405!3d52.52!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!0x47a84e373f35beab:0x42dc8c1095b1d0bb!2m0!3e0&z=12`;
-
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main className="container mx-auto px-4 py-6">
-          <div className="flex items-center justify-center h-64">
-            <div className="text-muted-foreground">Loading markets...</div>
-          </div>
-        </main>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-2 h-2 rounded-full bg-accent animate-pulse mx-auto mb-3" />
+          <p className="text-sm text-muted-foreground">Loading markets...</p>
+        </div>
       </div>
     );
   }
@@ -122,107 +105,123 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main className="container mx-auto px-4 py-6">
-        {/* Search Bar */}
-        <div className="mb-6">
-          <Input
+      <main className="container mx-auto px-4 py-6 max-w-4xl">
+        {/* Hero section */}
+        <div className="mb-8">
+          <div className="flex items-baseline gap-3 mb-2">
+            <span className="text-5xl font-bold text-foreground">{openMarkets.length}</span>
+            <span className="text-lg text-muted-foreground">markets open now</span>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {closedMarkets.length} closed · {filteredMarkets.length} total in Berlin
+          </p>
+        </div>
+
+        {/* Search */}
+        <div className="mb-4">
+          <input
             type="search"
-            placeholder="Search markets, vibes, items..."
+            placeholder="Search markets, neighborhoods, vibes..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full"
+            className="w-full bg-input border border-border rounded-lg px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-colors"
           />
         </div>
 
-        {/* Filter Tags */}
+        {/* Filters */}
         <FilterTags activeFilters={activeFilters} onFilterChange={setActiveFilters} />
 
-        {/* Map and List Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Map */}
-          <div className="lg:col-span-2">
-            <div className="w-full h-96 rounded-lg border border-border overflow-hidden bg-card">
-              <iframe
-                width="100%"
-                height="100%"
-                frameBorder="0"
-                src={googleMapsEmbedUrl}
-                allowFullScreen={true}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Berlin Flea Markets Map"
-              />
-            </div>
-          </div>
-
-          {/* Quick Stats */}
-          <div className="space-y-4">
-            <div className="bg-card border border-border rounded-lg p-4">
-              <p className="text-xs text-muted-foreground font-semibold uppercase">Open Now</p>
-              <p className="text-3xl font-bold text-primary">{openMarkets.length}</p>
-              <p className="text-xs text-muted-foreground mt-1">out of {filteredMarkets.length}</p>
-            </div>
-
-            {userLocation && (
-              <div className="bg-card border border-border rounded-lg p-4">
-                <p className="text-xs text-muted-foreground font-semibold uppercase">Your Location</p>
-                <p className="text-sm text-foreground mt-2">
-                  Lat: {userLocation.lat.toFixed(4)}
-                  <br />
-                  Lng: {userLocation.lng.toFixed(4)}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Markets List */}
-        <div className="space-y-6">
-          {/* Open Markets */}
-          {openMarkets.length > 0 && (
-            <div>
-              <h2 className="text-lg font-bold text-foreground mb-3">
-                Open Now ({openMarkets.length})
+        {/* Open Markets Section */}
+        {openMarkets.length > 0 && (
+          <section className="mt-8">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-2 h-2 rounded-full bg-accent" />
+              <h2 className="text-sm font-medium text-foreground uppercase tracking-wide">
+                Open Now
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {openMarkets.map((market) => (
-                  <MarketCard
-                    key={market.id}
-                    market={market}
-                    distance={'distance' in market ? (market as unknown as { distance: number }).distance : undefined}
-                  />
-                ))}
-              </div>
             </div>
-          )}
+            <div className="space-y-3">
+              {openMarkets.map((market) => (
+                <MarketCard
+                  key={market.id}
+                  market={market}
+                  variant="open"
+                  distance={'distance' in market ? (market as unknown as { distance: number }).distance : undefined}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
-          {/* Closed Markets */}
-          {closedMarkets.length > 0 && (
-            <div>
-              <h2 className="text-lg font-bold text-foreground mb-3">
+        {/* Empty state for open */}
+        {openMarkets.length === 0 && !isLoading && (
+          <section className="mt-8">
+            <div className="bg-card border border-border rounded-lg p-8 text-center">
+              <p className="text-foreground font-medium mb-2">No markets open right now</p>
+              <p className="text-sm text-muted-foreground">
+                Check back later or browse closed markets below
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Closed Markets Section */}
+        {closedMarkets.length > 0 && (
+          <section className="mt-12">
+            <button
+              onClick={() => setShowClosed(!showClosed)}
+              className="flex items-center gap-2 mb-4 group"
+            >
+              <div className="w-2 h-2 rounded-full bg-muted-foreground/50" />
+              <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide group-hover:text-foreground transition-colors">
                 Closed ({closedMarkets.length})
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <svg 
+                className={`w-4 h-4 text-muted-foreground transition-transform ${showClosed ? 'rotate-180' : ''}`}
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            
+            {showClosed && (
+              <div className="space-y-2">
                 {closedMarkets.map((market) => (
                   <MarketCard
                     key={market.id}
                     market={market}
+                    variant="closed"
                     distance={'distance' in market ? (market as unknown as { distance: number }).distance : undefined}
                   />
                 ))}
               </div>
-            </div>
-          )}
+            )}
+          </section>
+        )}
 
-          {/* Empty State */}
-          {filteredMarkets.length === 0 && !isLoading && (
+        {/* No results */}
+        {filteredMarkets.length === 0 && !isLoading && (
+          <section className="mt-8">
             <div className="text-center py-12">
-              <p className="text-muted-foreground text-base">
-                No markets found matching your filters.
-              </p>
+              <p className="text-muted-foreground">No markets match your search.</p>
+              <button 
+                onClick={() => { setSearchQuery(''); setActiveFilters([]); }}
+                className="text-accent text-sm mt-2 hover:underline"
+              >
+                Clear filters
+              </button>
             </div>
-          )}
-        </div>
+          </section>
+        )}
+
+        {/* Footer */}
+        <footer className="mt-16 pb-8 text-center">
+          <p className="text-xs text-muted-foreground">
+            Data from community check-ins · Last updated live
+          </p>
+        </footer>
       </main>
     </div>
   );

@@ -23,6 +23,7 @@ export default function MarketDetail({ market, onCheckIn }: MarketDetailProps) {
       <div>
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
+            <p className="text-sm text-muted-foreground mb-1">{market.neighborhood}</p>
             <h1 className="text-3xl font-bold text-foreground mb-2">{market.name}</h1>
             <div className="flex items-center gap-3">
               <div
@@ -182,11 +183,11 @@ export default function MarketDetail({ market, onCheckIn }: MarketDetailProps) {
       )}
 
       {/* Back Button */}
-      <Link href="/">
-        <Button variant="outline" className="w-full">
+      <Button variant="outline" className="w-full" asChild>
+        <Link href="/">
           ← Back to Markets
-        </Button>
-      </Link>
+        </Link>
+      </Button>
     </div>
   );
 }

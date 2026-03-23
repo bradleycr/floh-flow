@@ -4,18 +4,19 @@ export const BERLIN_MARKETS: Market[] = [
   {
     id: '1',
     name: 'Mauerpark Flohmarkt',
+    neighborhood: 'Prenzlauer Berg',
     latitude: 52.5404,
     longitude: 13.4012,
     weekly_schedule: {
       Sunday: { open: '08:00', close: '17:00' },
     },
     category_tags: ['vintage', 'clothing', 'furniture', 'records', 'collectibles'],
-    vibe_tags: ['touristy', 'popular', 'live-music', 'beer-garden'],
+    vibe_tags: ['popular', 'live-music', 'beer-garden'],
     typical_items: ['vinyl records', 'clothing', 'furniture', 'memorabilia'],
     instagram_handle: 'mauerparkflohmarkt',
     instagram_hashtag: '#mauerparkflohmarkt',
     google_place_id: 'ChIJFa6HBLdOqEcRs6qj_sXWyBk',
-    price_level: '€€',
+    price_level: '$$',
     popularity_score: 95,
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
@@ -24,6 +25,7 @@ export const BERLIN_MARKETS: Market[] = [
   {
     id: '2',
     name: 'Nowkoelln Flowmarkt',
+    neighborhood: 'Neukölln',
     latitude: 52.4876,
     longitude: 13.4262,
     weekly_schedule: {
@@ -35,7 +37,7 @@ export const BERLIN_MARKETS: Market[] = [
     instagram_handle: 'nowkoelln_flowmarkt',
     instagram_hashtag: '#nowkoellnflowmarkt',
     google_place_id: 'ChIJ15TGNNBOqEcRqUQCwrC1k-A',
-    price_level: '€€',
+    price_level: '$$',
     popularity_score: 78,
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
@@ -44,6 +46,7 @@ export const BERLIN_MARKETS: Market[] = [
   {
     id: '3',
     name: 'Boxhagener Platz Flohmarkt',
+    neighborhood: 'Friedrichshain',
     latitude: 52.5143,
     longitude: 13.4548,
     weekly_schedule: {
@@ -53,7 +56,7 @@ export const BERLIN_MARKETS: Market[] = [
     vibe_tags: ['alternative', 'creative', 'anti-commercial'],
     typical_items: ['vintage records', 'art pieces', 'clothing', 'curiosities'],
     instagram_hashtag: '#boxhagenflohmarkt',
-    price_level: '€',
+    price_level: '$',
     popularity_score: 82,
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
@@ -62,6 +65,7 @@ export const BERLIN_MARKETS: Market[] = [
   {
     id: '4',
     name: 'Arkonaplatz Flohmarkt',
+    neighborhood: 'Mitte',
     latitude: 52.5516,
     longitude: 13.4069,
     weekly_schedule: {
@@ -71,7 +75,7 @@ export const BERLIN_MARKETS: Market[] = [
     vibe_tags: ['sophisticated', 'curated', 'fashion-forward'],
     typical_items: ['vintage fashion', 'designer pieces', 'jewelry', 'accessories'],
     instagram_hashtag: '#arkonaplatzflohmarkt',
-    price_level: '€€€',
+    price_level: '$$$',
     popularity_score: 72,
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
@@ -80,6 +84,7 @@ export const BERLIN_MARKETS: Market[] = [
   {
     id: '5',
     name: 'Marheinekeplatz Flohmarkt',
+    neighborhood: 'Kreuzberg',
     latitude: 52.4987,
     longitude: 13.4213,
     weekly_schedule: {
@@ -89,7 +94,7 @@ export const BERLIN_MARKETS: Market[] = [
     category_tags: ['local', 'neighborhood', 'casual', 'mixed'],
     vibe_tags: ['neighborhood', 'casual', 'community', 'chill'],
     typical_items: ['furniture', 'books', 'household goods', 'vintage'],
-    price_level: '€',
+    price_level: '$',
     popularity_score: 55,
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
@@ -98,6 +103,7 @@ export const BERLIN_MARKETS: Market[] = [
   {
     id: '6',
     name: 'RAW Gelände Flohmarkt',
+    neighborhood: 'Friedrichshain',
     latitude: 52.5351,
     longitude: 13.4541,
     weekly_schedule: {
@@ -108,7 +114,7 @@ export const BERLIN_MARKETS: Market[] = [
     vibe_tags: ['industrial-chic', 'creative', 'events', 'cultural'],
     typical_items: ['art', 'vintage', 'music equipment', 'collectibles'],
     instagram_hashtag: '#rawgelandeflohmarkt',
-    price_level: '€€',
+    price_level: '$$',
     popularity_score: 68,
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
@@ -117,6 +123,7 @@ export const BERLIN_MARKETS: Market[] = [
   {
     id: '7',
     name: 'Straße des 17. Juni Market',
+    neighborhood: 'Charlottenburg',
     latitude: 52.5173,
     longitude: 13.3348,
     weekly_schedule: {
@@ -127,7 +134,7 @@ export const BERLIN_MARKETS: Market[] = [
     vibe_tags: ['large-scale', 'international', 'casual'],
     typical_items: ['clothing', 'shoes', 'accessories', 'household goods'],
     google_place_id: 'ChIJQxYLgFxOqEcRHr-Uz8RNMTA',
-    price_level: '€',
+    price_level: '$',
     popularity_score: 65,
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),

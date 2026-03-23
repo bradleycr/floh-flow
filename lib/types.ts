@@ -1,6 +1,7 @@
 export type Market = {
   id: string;
   name: string;
+  neighborhood: string;
   latitude: number;
   longitude: number;
   weekly_schedule: WeeklySchedule;
@@ -24,7 +25,7 @@ export type WeeklySchedule = {
   };
 };
 
-export type PriceLevel = '€' | '€€' | '€€€';
+export type PriceLevel = '$' | '$$' | '$$$';
 
 export type CheckIn = {
   id: string;

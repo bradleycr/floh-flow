@@ -4,120 +4,108 @@ import Link from 'next/link';
 import { Market } from '@/lib/types';
 import { isMarketOpenNow, getTodayHours } from '@/lib/helpers/market-status';
 import { formatDistance } from '@/lib/helpers/distance';
-import { STATUS_COLORS, CROWD_COLORS } from '@/lib/constants';
-import { Button } from '@/components/ui/button';
 
 interface MarketCardProps {
   market: Market;
   distance?: number;
-  crowd?: 'low' | 'medium' | 'high';
-  onCheckIn?: (marketId: string) => void;
+  variant?: 'open' | 'closed';
 }
 
 export default function MarketCard({
   market,
   distance,
-  crowd = 'medium',
-  onCheckIn,
+  variant = 'open',
 }: MarketCardProps) {
   const { isOpen, statusLabel } = isMarketOpenNow(market);
   const todayHours = getTodayHours(market);
-  const statusColor = STATUS_COLORS[statusLabel];
-  const crowdColor = CROWD_COLORS[crowd];
+  
+  const isOpenNow = variant === 'open' || isOpen;
 
   return (
     <Link href={`/markets/${market.id}`}>
-      <div className="bg-card rounded-lg border border-border p-4 hover:border-primary transition-colors cursor-pointer group">
-        {/* Header with status */}
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="flex-1">
-            <h3 className="font-semibold text-foreground text-base group-hover:text-primary transition-colors">
-              {market.name}
-            </h3>
-            <div className="flex items-center gap-2 mt-1">
-              <div
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: statusColor }}
-                title={statusLabel}
-              />
-              <span className="text-xs text-muted-foreground font-medium">
-                {statusLabel.replace('_', ' ')}
+      <div 
+        className={`
+          group relative rounded-lg p-4 transition-all duration-200 cursor-pointer
+          ${isOpenNow 
+            ? 'bg-card border border-accent/30 hover:border-accent hover:bg-accent/5' 
+            : 'bg-card/50 border border-border/50 hover:border-border opacity-60 hover:opacity-80'
+          }
+        `}
+      >
+        {/* Status indicator line */}
+        <div 
+          className={`absolute left-0 top-0 bottom-0 w-1 rounded-l-lg transition-colors ${
+            isOpenNow ? 'bg-accent' : 'bg-muted-foreground/30'
+          }`}
+        />
+        
+        {/* Content */}
+        <div className="pl-3">
+          {/* Header */}
+          <div className="flex items-start justify-between gap-3 mb-2">
+            <div className="flex-1 min-w-0">
+              <h3 className={`font-semibold text-base truncate transition-colors ${
+                isOpenNow ? 'text-foreground group-hover:text-accent' : 'text-muted-foreground'
+              }`}>
+                {market.name}
+              </h3>
+              
+              <div className="flex items-center gap-2 mt-1">
+                <span className={`text-xs font-medium uppercase tracking-wide ${
+                  isOpenNow ? 'text-accent' : 'text-muted-foreground'
+                }`}>
+                  {statusLabel.replace('_', ' ')}
+                </span>
+                {todayHours && (
+                  <>
+                    <span className="text-muted-foreground/50">·</span>
+                    <span className="text-xs text-muted-foreground">{todayHours}</span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Distance */}
+            {distance !== undefined && (
+              <span className={`text-xs font-mono whitespace-nowrap ${
+                isOpenNow ? 'text-foreground' : 'text-muted-foreground'
+              }`}>
+                {formatDistance(distance)}
               </span>
-            </div>
-          </div>
-
-          {/* Distance badge */}
-          {distance !== undefined && (
-            <div className="text-xs font-semibold text-muted-foreground whitespace-nowrap">
-              {formatDistance(distance)}
-            </div>
-          )}
-        </div>
-
-        {/* Hours */}
-        {todayHours && (
-          <p className="text-xs text-muted-foreground mb-3">
-            {todayHours}
-          </p>
-        )}
-
-        {/* Vibe tags */}
-        <div className="flex flex-wrap gap-1 mb-3">
-          {market.vibe_tags.slice(0, 2).map((tag) => (
-            <span
-              key={tag}
-              className="px-2 py-1 bg-secondary text-secondary-foreground rounded text-xs font-medium"
-            >
-              {tag}
-            </span>
-          ))}
-          {market.vibe_tags.length > 2 && (
-            <span className="px-2 py-1 text-xs text-muted-foreground">
-              +{market.vibe_tags.length - 2}
-            </span>
-          )}
-        </div>
-
-        {/* Crowd & Actions */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div
-              className="w-3 h-3 rounded-full"
-              style={{ backgroundColor: crowdColor }}
-              title={`Crowd: ${crowd}`}
-            />
-            <span className="text-xs text-muted-foreground capitalize">{crowd}</span>
-          </div>
-
-          <div className="flex gap-2">
-            {onCheckIn && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onCheckIn(market.id);
-                }}
-                className="text-xs h-8"
-              >
-                Check In
-              </Button>
             )}
-            <Button
-              size="sm"
-              variant="ghost"
-              asChild
-              className="text-xs h-8"
-            >
-              <a
-                href={`https://www.google.com/maps/search/${encodeURIComponent(market.name + ' Berlin')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
+          </div>
+
+          {/* Vibe tags */}
+          <div className="flex flex-wrap gap-1.5 mt-3">
+            {market.vibe_tags.slice(0, 3).map((tag) => (
+              <span
+                key={tag}
+                className={`px-2 py-0.5 rounded text-xs transition-colors ${
+                  isOpenNow 
+                    ? 'bg-secondary text-secondary-foreground' 
+                    : 'bg-muted/50 text-muted-foreground'
+                }`}
               >
-                Go
-              </a>
-            </Button>
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          {/* Price level and neighborhood */}
+          <div className="flex items-center gap-1 mt-3">
+            {['$', '$$', '$$$'].map((level, i) => (
+              <span
+                key={level}
+                className={`text-xs ${
+                  i < (market.price_level === '$' ? 1 : market.price_level === '$$' ? 2 : 3)
+                    ? isOpenNow ? 'text-accent' : 'text-muted-foreground'
+                    : 'text-muted-foreground/30'
+                }`}
+              >
+                $
+              </span>
+            ))}
+            <span className="text-xs text-muted-foreground/50 ml-2">{market.neighborhood}</span>
           </div>
         </div>
       </div>
