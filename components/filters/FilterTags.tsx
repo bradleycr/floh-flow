@@ -26,8 +26,7 @@ export default function FilterTags({ activeFilters, onFilterChange }: FilterTags
   ];
 
   return (
-    <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-      <span className="text-xs text-muted-foreground whitespace-nowrap">Filter:</span>
+    <div className="flex items-center gap-2 flex-wrap">
       {filters.map((filter) => {
         const config = FILTER_LAYERS[filter];
         const isActive = activeFilters.includes(filter);
@@ -37,10 +36,10 @@ export default function FilterTags({ activeFilters, onFilterChange }: FilterTags
             key={filter}
             onClick={() => toggleFilter(filter)}
             className={`
-              px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all
+              px-3 py-1.5 text-[11px] uppercase tracking-wide font-medium border transition-all
               ${isActive 
-                ? 'bg-accent text-accent-foreground' 
-                : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                ? 'bg-accent text-accent-foreground border-accent' 
+                : 'bg-transparent text-muted-foreground border-border hover:border-foreground hover:text-foreground'
               }
             `}
             title={config.description}
@@ -53,7 +52,7 @@ export default function FilterTags({ activeFilters, onFilterChange }: FilterTags
       {activeFilters.length > 0 && (
         <button
           onClick={() => onFilterChange([])}
-          className="px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          className="px-2 py-1.5 text-[11px] uppercase tracking-wide text-muted-foreground hover:text-accent transition-colors"
         >
           Clear
         </button>
