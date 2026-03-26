@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import MarketCard from '@/components/market/MarketCard';
 import FilterTags from '@/components/filters/FilterTags';
+import BerlinMap from '@/components/map/BerlinMap';
 import { Market, FilterLayer } from '@/lib/types';
 import { BERLIN_MARKETS, FILTER_LAYERS } from '@/lib/constants';
 import { isMarketOpenNow } from '@/lib/helpers/market-status';
@@ -16,7 +18,7 @@ export default function Home() {
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
-  const [showClosed, setShowClosed] = useState(false);
+  const [showAllMarkets, setShowAllMarkets] = useState(true);
 
   useEffect(() => {
     setMarkets(BERLIN_MARKETS);
@@ -83,12 +85,17 @@ export default function Home() {
   const openMarkets = filteredMarkets.filter((m) => isMarketOpenNow(m).isOpen);
   const closedMarkets = filteredMarkets.filter((m) => !isMarketOpenNow(m).isOpen);
 
+  const handleMarketClick = (market: Market) => {
+    const element = document.getElementById(`market-${market.id}`);
+    element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <div className="w-3 h-3 bg-accent animate-live mx-auto mb-4" />
-          <p className="text-xs text-muted-foreground uppercase tracking-wider">Loading</p>
+          <div className="w-2 h-2 bg-accent animate-live mx-auto mb-4" />
+          <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Loading</p>
         </div>
       </div>
     );
@@ -98,27 +105,42 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main className="container mx-auto px-4 py-8 max-w-3xl">
-        {/* Hero */}
-        <div className="mb-10">
-          <div className="flex items-end gap-4 mb-2">
-            <span className="text-6xl font-bold text-foreground leading-none">{openMarkets.length}</span>
-            <div className="pb-1">
-              <p className="text-sm text-muted-foreground">markets</p>
-              <p className="text-lg font-medium text-accent">open now</p>
+      <main className="container mx-auto px-4 py-6 max-w-4xl">
+        {/* Map Section */}
+        <section className="mb-8">
+          <BerlinMap markets={filteredMarkets} onMarketClick={handleMarketClick} />
+        </section>
+
+        {/* Stats Bar */}
+        <div className="flex items-center justify-between mb-6 pb-4 border-b border-border">
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-accent animate-live" />
+              <span className="text-sm">
+                <span className="text-accent font-medium">{openMarkets.length}</span>
+                <span className="text-muted-foreground ml-1">open now</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-1.5 h-1.5 bg-muted-foreground/40" />
+              <span className="text-sm text-muted-foreground">
+                {closedMarkets.length} closed
+              </span>
             </div>
           </div>
-          <div className="h-px bg-border mt-4" />
+          <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+            {filteredMarkets.length} total
+          </span>
         </div>
 
         {/* Search */}
         <div className="mb-6">
           <input
             type="search"
-            placeholder="Search by name, neighborhood, or vibe..."
+            placeholder="Search markets, neighborhoods..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-transparent border-b border-border px-0 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent transition-colors"
+            className="w-full bg-transparent border-b border-border px-0 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-accent transition-colors"
           />
         </div>
 
@@ -127,81 +149,83 @@ export default function Home() {
           <FilterTags activeFilters={activeFilters} onFilterChange={setActiveFilters} />
         </div>
 
-        {/* Open Markets */}
-        {openMarkets.length > 0 && (
-          <section className="mb-12">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-2 h-2 bg-accent animate-live" />
-              <h2 className="text-xs font-medium text-accent uppercase tracking-widest">
-                Open Right Now
-              </h2>
-            </div>
-            <div className="grid gap-3">
-              {openMarkets.map((market) => (
-                <MarketCard
-                  key={market.id}
-                  market={market}
-                  variant="open"
-                  distance={'distance' in market ? (market as unknown as { distance: number }).distance : undefined}
-                />
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Toggle View */}
+        <div className="flex gap-4 mb-6">
+          <button
+            onClick={() => setShowAllMarkets(true)}
+            className={`text-xs uppercase tracking-wider pb-1 border-b-2 transition-colors ${
+              showAllMarkets 
+                ? 'text-foreground border-accent' 
+                : 'text-muted-foreground border-transparent hover:text-foreground'
+            }`}
+          >
+            All Markets
+          </button>
+          <button
+            onClick={() => setShowAllMarkets(false)}
+            className={`text-xs uppercase tracking-wider pb-1 border-b-2 transition-colors ${
+              !showAllMarkets 
+                ? 'text-foreground border-accent' 
+                : 'text-muted-foreground border-transparent hover:text-foreground'
+            }`}
+          >
+            Open Only
+          </button>
+        </div>
 
-        {/* Empty state */}
-        {openMarkets.length === 0 && !isLoading && (
-          <section className="mb-12">
-            <div className="border border-dashed border-border p-12 text-center">
-              <p className="text-foreground font-medium mb-1">No markets open</p>
-              <p className="text-sm text-muted-foreground">
-                Most Berlin flea markets run on weekends
-              </p>
-            </div>
-          </section>
-        )}
-
-        {/* Closed Markets */}
-        {closedMarkets.length > 0 && (
-          <section className="mb-12">
-            <button
-              onClick={() => setShowClosed(!showClosed)}
-              className="flex items-center gap-3 mb-4 w-full text-left group"
-            >
-              <div className="w-2 h-2 bg-muted-foreground/30" />
-              <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-widest group-hover:text-foreground transition-colors">
-                Closed ({closedMarkets.length})
-              </h2>
-              <div className="flex-1 h-px bg-border" />
-              <svg 
-                className={`w-3 h-3 text-muted-foreground transition-transform ${showClosed ? 'rotate-180' : ''}`}
-                fill="none" 
-                stroke="currentColor" 
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            
-            {showClosed && (
-              <div className="grid gap-2 opacity-60">
-                {closedMarkets.map((market) => (
+        {/* Markets List */}
+        {showAllMarkets ? (
+          <section className="space-y-2">
+            {filteredMarkets.map((market) => (
+              <div key={market.id} id={`market-${market.id}`}>
+                <Link href={`/markets/${market.id}`}>
                   <MarketCard
-                    key={market.id}
                     market={market}
-                    variant="closed"
+                    variant={isMarketOpenNow(market).isOpen ? 'open' : 'closed'}
                     distance={'distance' in market ? (market as unknown as { distance: number }).distance : undefined}
                   />
-                ))}
+                </Link>
               </div>
-            )}
+            ))}
           </section>
+        ) : (
+          <>
+            {/* Open Markets */}
+            {openMarkets.length > 0 ? (
+              <section className="space-y-2">
+                {openMarkets.map((market) => (
+                  <div key={market.id} id={`market-${market.id}`}>
+                    <Link href={`/markets/${market.id}`}>
+                      <MarketCard
+                        market={market}
+                        variant="open"
+                        distance={'distance' in market ? (market as unknown as { distance: number }).distance : undefined}
+                      />
+                    </Link>
+                  </div>
+                ))}
+              </section>
+            ) : (
+              <section className="border border-dashed border-border p-12 text-center">
+                <p className="text-foreground mb-1">No markets open right now</p>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Most Berlin flea markets run on weekends
+                </p>
+                <button
+                  onClick={() => setShowAllMarkets(true)}
+                  className="text-sm text-accent hover:underline"
+                >
+                  View all markets
+                </button>
+              </section>
+            )}
+          </>
         )}
 
         {/* No results */}
-        {filteredMarkets.length === 0 && !isLoading && (
-          <section className="text-center py-16">
-            <p className="text-muted-foreground mb-2">No markets found</p>
+        {filteredMarkets.length === 0 && (
+          <section className="text-center py-16 border border-dashed border-border">
+            <p className="text-muted-foreground mb-2">No markets match your filters</p>
             <button 
               onClick={() => { setSearchQuery(''); setActiveFilters([]); }}
               className="text-accent text-sm hover:underline"
@@ -212,9 +236,9 @@ export default function Home() {
         )}
 
         {/* Footer */}
-        <footer className="mt-20 pb-8 border-t border-border pt-6">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-widest text-center">
-            Community-powered data from Berlin
+        <footer className="mt-16 pb-8 border-t border-border pt-6">
+          <p className="text-[10px] text-muted-foreground/50 uppercase tracking-widest text-center">
+            Flohmarkt data from Berlin
           </p>
         </footer>
       </main>

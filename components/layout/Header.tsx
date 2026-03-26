@@ -24,7 +24,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border">
-      <div className="container mx-auto px-4 py-4 flex items-center justify-between max-w-3xl">
+      <div className="container mx-auto px-4 py-4 flex items-center justify-between max-w-4xl">
         <div className="flex items-baseline gap-1">
           <span className="text-lg font-bold tracking-tighter text-foreground uppercase">
             Floh
@@ -39,8 +39,8 @@ export default function Header() {
             <span>{day}</span>
             <span className="text-foreground">{time}</span>
           </div>
-          <div className="flex items-center gap-1.5 px-2 py-1 bg-accent/10 rounded">
-            <div className="w-1.5 h-1.5 rounded-full bg-accent animate-live" />
+          <div className="flex items-center gap-1.5 px-2 py-1 border border-accent/30">
+            <div className="w-1.5 h-1.5 bg-accent animate-live" />
             <span className="text-[10px] font-medium text-accent uppercase tracking-wider">Live</span>
           </div>
         </div>
