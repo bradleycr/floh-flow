@@ -148,12 +148,6 @@ export default function Home() {
                   weekendOffset === 1 ? ' — the following weekend' : ''
                 }.`}
           </p>
-          {!isLoading && (
-            <p className="text-[11px] text-muted-foreground/85 max-w-lg mx-auto mt-3 leading-snug">
-              Counts use Berlin dates, typical weekly hours, seasonal windows, and known one-off
-              closures — always confirm on the organiser before you go.
-            </p>
-          )}
 
           <div className="flex items-center justify-center gap-4 mt-5 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground flex-wrap">
             <span>Fetched {fetchedLabel}</span>
