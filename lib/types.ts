@@ -25,6 +25,21 @@ export type Market = {
   last_verified_timestamp: string;
   created_at: string;
   updated_at: string;
+  /**
+   * When this venue was first added to the Floh Flow index. Drives “New in Town”
+   * — see `getNewInTownIds` (latest date wins; ties share the ribbon).
+   */
+  almanack_listed_at?: string;
+  /**
+   * Berlin-calendar YYYY-MM-DD when this venue is skipped (holiday, break week, etc.).
+   * Checked against each weekend day we render.
+   */
+  closed_dates?: string[];
+  /**
+   * Inclusive month range (1–12) when this outdoor / seasonal market runs.
+   * Omit for year-round listings (still subject to `closed_dates`).
+   */
+  months_open?: { start: number; end: number };
 };
 
 export type MarketHeroImage = {

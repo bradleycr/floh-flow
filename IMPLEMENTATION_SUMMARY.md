@@ -80,7 +80,7 @@ A complete real-time flea market discovery app for Berlin with:
 - Full TypeScript support with strict types
 - Helper functions for reusable logic (distance, market status)
 - Error handling and loading states
-- Debug logging with [v0] prefixes
+- Debug logging with `[floh-flow]` prefixes
 - Clean component separation
 - No direct API calls from components (route handlers abstraction)
 

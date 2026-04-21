@@ -23,11 +23,13 @@ export const BERLIN_MARKETS: Market[] = [
       caption: 'Sunday flea market at Mauerpark',
     },
     google_place_id: 'ChIJFa6HBLdOqEcRs6qj_sXWyBk',
+    closed_dates: ['2026-12-25', '2026-12-26'],
     price_level: '$$',
     popularity_score: 95,
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
+    almanack_listed_at: '2024-06-01T00:00:00.000Z',
   },
   {
     id: '2',
@@ -56,6 +58,7 @@ export const BERLIN_MARKETS: Market[] = [
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
+    almanack_listed_at: '2024-06-01T00:00:00.000Z',
   },
   {
     id: '3',
@@ -83,6 +86,7 @@ export const BERLIN_MARKETS: Market[] = [
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
+    almanack_listed_at: '2024-06-01T00:00:00.000Z',
   },
   {
     id: '4',
@@ -109,6 +113,7 @@ export const BERLIN_MARKETS: Market[] = [
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
+    almanack_listed_at: '2024-06-01T00:00:00.000Z',
   },
   {
     id: '5',
@@ -136,6 +141,7 @@ export const BERLIN_MARKETS: Market[] = [
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
+    almanack_listed_at: '2024-06-01T00:00:00.000Z',
   },
   {
     id: '6',
@@ -163,11 +169,12 @@ export const BERLIN_MARKETS: Market[] = [
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
+    almanack_listed_at: '2024-06-01T00:00:00.000Z',
   },
   {
     id: '7',
-    name: 'Straße des 17. Juni Market',
-    neighborhood: 'Charlottenburg',
+    name: 'Berliner Trödelmarkt (Straße des 17. Juni)',
+    neighborhood: 'Charlottenburg–Tiergarten',
     latitude: 52.5173,
     longitude: 13.3348,
     weekly_schedule: {
@@ -177,13 +184,13 @@ export const BERLIN_MARKETS: Market[] = [
     category_tags: ['large', 'mixed', 'casual', 'clothes'],
     vibe_tags: ['large-scale', 'international', 'casual'],
     typical_items: ['clothing', 'shoes', 'accessories', 'household goods'],
-    official_website_url: 'https://berlinertroedelmarkt.com/start.html',
+    official_website_url: 'https://berlinertroedelmarkt.com/',
     hero_image: {
       url: 'https://upload.wikimedia.org/wikipedia/commons/d/dc/Flohmarkt_Tiergarten_-_panoramio.jpg',
       source_url:
         'https://commons.wikimedia.org/wiki/File:Flohmarkt_Tiergarten_-_panoramio.jpg',
       caption:
-        'Open-air flea market in Tiergarten (same area as the Straße des 17. Juni market)',
+        'Großer Berliner Trödelmarkt along Straße des 17. Juni (organiser: berlinertroedelmarkt.com)',
     },
     google_place_id: 'ChIJQxYLgFxOqEcRHr-Uz8RNMTA',
     price_level: '$',
@@ -191,6 +198,7 @@ export const BERLIN_MARKETS: Market[] = [
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
+    almanack_listed_at: '2024-06-01T00:00:00.000Z',
   },
   {
     id: '8',
@@ -201,8 +209,8 @@ export const BERLIN_MARKETS: Market[] = [
     weekly_schedule: {
       Saturday: { open: '10:00', close: '16:00' },
     },
-    category_tags: ['vintage', 'secondhand', 'local', 'new'],
-    vibe_tags: ['new', 'hip', 'local', 'undiscovered'],
+    category_tags: ['vintage', 'secondhand', 'local'],
+    vibe_tags: ['hip', 'local', 'undiscovered', 'emerging'],
     typical_items: ['vintage clothing', 'records', 'books', 'small furniture'],
     instagram_hashtag: '#herrfurthplatzflohmarkt',
     hero_image: {
@@ -216,6 +224,7 @@ export const BERLIN_MARKETS: Market[] = [
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
+    almanack_listed_at: '2026-03-15T00:00:00.000Z',
   },
   {
     id: '9',
@@ -226,8 +235,8 @@ export const BERLIN_MARKETS: Market[] = [
     weekly_schedule: {
       Saturday: { open: '11:00', close: '18:00' },
     },
-    category_tags: ['vintage', 'designer', 'crafts', 'new'],
-    vibe_tags: ['riverside', 'artsy', 'hipster', 'new'],
+    category_tags: ['vintage', 'designer', 'crafts'],
+    vibe_tags: ['riverside', 'artsy', 'hipster'],
     typical_items: ['vintage', 'art prints', 'ceramics', 'clothing'],
     instagram_hashtag: '#maybachuferflohmarkt',
     official_website_url: 'https://www.maybachufer.de/',
@@ -242,6 +251,8 @@ export const BERLIN_MARKETS: Market[] = [
     last_verified_timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
+    almanack_listed_at: '2024-06-01T00:00:00.000Z',
+    months_open: { start: 4, end: 10 },
   },
 ];
 

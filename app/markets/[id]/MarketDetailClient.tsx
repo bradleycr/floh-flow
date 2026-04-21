@@ -11,11 +11,13 @@
  *      can stay presentational.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import MarketDetail from '@/components/market/MarketDetail';
 import CheckInModal from '@/components/market/CheckInModal';
 import { RedditFeedPost } from '@/components/market/MarketRedditFeed';
 import { Market } from '@/lib/types';
+import { BERLIN_MARKETS } from '@/lib/constants';
+import { getNewInTownIds } from '@/lib/helpers/new-in-town';
 
 interface MarketDetailClientProps {
   market: Market;
@@ -33,6 +35,8 @@ type LiveResponse = {
 };
 
 export default function MarketDetailClient({ market }: MarketDetailClientProps) {
+  const newInTownIds = useMemo(() => getNewInTownIds(BERLIN_MARKETS), []);
+
   const [showCheckInModal, setShowCheckInModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -92,6 +96,7 @@ export default function MarketDetailClient({ market }: MarketDetailClientProps) 
         redditPosts={redditPosts}
         redditLoading={redditLoading}
         fetchedAt={fetchedAt}
+        isNewInTown={newInTownIds.has(market.id)}
       />
 
       {showCheckInModal && (

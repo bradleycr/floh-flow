@@ -35,7 +35,7 @@ export async function GET(request: Request) {
       count: markets.length,
     });
   } catch (error) {
-    console.error('[v0] Error in GET /api/markets:', error);
+    console.error('[floh-flow] Error in GET /api/markets:', error);
     return Response.json(
       { success: false, error: 'Failed to fetch markets' },
       { status: 500 }

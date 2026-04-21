@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     checkIns.push(checkIn);
 
     // TODO: Persist to Supabase
-    console.log('[v0] Check-in created:', checkIn);
+    console.log('[floh-flow] Check-in created:', checkIn);
 
     return Response.json({
       success: true,
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       message: 'Check-in recorded! Thanks for sharing.',
     });
   } catch (error) {
-    console.error('[v0] Error in POST /api/check-in:', error);
+    console.error('[floh-flow] Error in POST /api/check-in:', error);
     return Response.json(
       { success: false, error: 'Failed to create check-in' },
       { status: 500 }
@@ -62,7 +62,7 @@ export async function GET(request: Request) {
       count: filtered.length,
     });
   } catch (error) {
-    console.error('[v0] Error in GET /api/check-in:', error);
+    console.error('[floh-flow] Error in GET /api/check-in:', error);
     return Response.json(
       { success: false, error: 'Failed to fetch check-ins' },
       { status: 500 }

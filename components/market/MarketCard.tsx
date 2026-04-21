@@ -11,6 +11,8 @@
  *   • "Live chatter" badge — lights up if Reddit is talking about this
  *     market right now, prompting the reader to dig into the detail
  *     page for sources.
+ *   • "New in Town" — only when `isNewInTown` is true (latest
+ *     `almanack_listed_at` in the index), not a vibe tag.
  */
 
 import { Market } from '@/lib/types';
@@ -23,6 +25,8 @@ interface MarketCardProps {
   isToday?: boolean;
   fetchedAt?: string | null;
   redditMentions?: number;
+  /** From `getNewInTownIds` — not the old vibe tag “new”. */
+  isNewInTown?: boolean;
 }
 
 function timeAgo(iso?: string | null): string {
@@ -43,9 +47,9 @@ export default function MarketCard({
   isToday,
   fetchedAt,
   redditMentions = 0,
+  isNewInTown = false,
 }: MarketCardProps) {
   const hours = getMarketDayHours(market, dayName);
-  const isNew = market.vibe_tags.includes('new');
   const verifiedLabel = timeAgo(
     fetchedAt ?? market.last_verified_timestamp
   );
@@ -62,7 +66,7 @@ export default function MarketCard({
       <span className="pointer-events-none absolute -bottom-px -left-px w-2.5 h-2.5 border-b border-l border-accent" />
       <span className="pointer-events-none absolute -bottom-px -right-px w-2.5 h-2.5 border-b border-r border-accent" />
 
-      {isNew && (
+      {isNewInTown && (
         <div className="absolute -top-2 left-4 z-10 bg-accent text-accent-foreground px-2 py-0.5 text-[9px] font-mono uppercase tracking-[0.2em]">
           New in Town
         </div>
@@ -106,9 +110,7 @@ export default function MarketCard({
         {/* vibes */}
         {market.vibe_tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-4">
-            {market.vibe_tags
-              .filter((t) => t !== 'new')
-              .slice(0, 3)
+            {market.vibe_tags.slice(0, 3)
               .map((tag) => (
                 <span
                   key={tag}

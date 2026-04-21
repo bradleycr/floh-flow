@@ -14,14 +14,16 @@
  * Reddit threads — readers can trace every headline back to its source.
  */
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import Ticker, { TickerItem } from '@/components/layout/Ticker';
 import MarketCard from '@/components/market/MarketCard';
 import { Market } from '@/lib/types';
 import { BERLIN_MARKETS } from '@/lib/constants';
-import { getUpcomingWeekend, getMarketsForDay } from '@/lib/helpers/weekend';
+import { getUpcomingWeekend } from '@/lib/helpers/weekend';
+import { getMarketsForCalendarDay } from '@/lib/helpers/schedule';
+import { getNewInTownIds } from '@/lib/helpers/new-in-town';
 
 type Signal = {
   marketId: string;
@@ -43,6 +45,17 @@ export default function Home() {
   const [chatter, setChatter] = useState<TickerItem[]>([]);
   const [signals, setSignals] = useState<Signal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  /** 0 = this weekend (Volume I), 1 = the following weekend (Volume II). */
+  const [weekendOffset, setWeekendOffset] = useState(0);
+  const skipVolumeScrollRef = useRef(true);
+
+  useEffect(() => {
+    if (skipVolumeScrollRef.current) {
+      skipVolumeScrollRef.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [weekendOffset]);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,17 +91,20 @@ export default function Home() {
     return m;
   }, [signals]);
 
-  const weekend = getUpcomingWeekend();
+  /** Venues with the latest `almanack_listed_at` — editorial “new to this index”. */
+  const newInTownIds = useMemo(() => getNewInTownIds(markets), [markets]);
+
+  const weekend = getUpcomingWeekend(weekendOffset);
   const thisWeekendIds = new Set<string>();
   weekend.forEach((d) =>
-    getMarketsForDay(markets, d.name).forEach((m) => thisWeekendIds.add(m.id))
+    getMarketsForCalendarDay(markets, d.name, d.date).forEach((m) =>
+      thisWeekendIds.add(m.id)
+    )
   );
   const otherMarkets = markets.filter((m) => !thisWeekendIds.has(m.id));
 
-  const totalWeekendOpen = weekend.reduce(
-    (sum, d) => sum + getMarketsForDay(markets, d.name).length,
-    0
-  );
+  /** Unique venues (a market that runs Sat+Sun counts once). */
+  const uniqueWeekendMarketCount = thisWeekendIds.size;
 
   const fetchedLabel = fetchedAt
     ? new Date(fetchedAt).toLocaleTimeString('en-GB', {
@@ -108,7 +124,8 @@ export default function Home() {
         {/* Hero */}
         <section className="mb-12 text-center">
           <div className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground mb-5">
-            Anno MMXXVI &mdash; Volume I
+            Anno MMXXVI &mdash; Weekend almanack &middot; Volume{' '}
+            {weekendOffset === 0 ? 'I' : 'II'}
           </div>
 
           <div className="flex items-center justify-center gap-4 mb-5">
@@ -118,17 +135,25 @@ export default function Home() {
           </div>
 
           <h2 className="font-serif text-4xl md:text-6xl font-medium tracking-tight text-foreground leading-[0.95] mb-4 text-balance">
-            This Weekend{' '}
+            {weekendOffset === 0 ? 'This Weekend' : 'Next Weekend'}{' '}
             <span className="italic font-light text-accent">in Berlin</span>
           </h2>
 
           <p className="text-sm md:text-base text-muted-foreground max-w-xl mx-auto leading-relaxed text-pretty">
             {isLoading
               ? 'Summoning the latest tidings from across the city...'
-              : `${totalWeekendOpen} markets will unfurl their wares across ${weekend.length} ${
-                  weekend.length === 1 ? 'day' : 'days'
+              : `${uniqueWeekendMarketCount} ${
+                  uniqueWeekendMarketCount === 1 ? 'market' : 'markets'
+                } across this Saturday & Sunday${
+                  weekendOffset === 1 ? ' — the following weekend' : ''
                 }.`}
           </p>
+          {!isLoading && (
+            <p className="text-[11px] text-muted-foreground/85 max-w-lg mx-auto mt-3 leading-snug">
+              Counts use Berlin dates, typical weekly hours, seasonal windows, and known one-off
+              closures — always confirm on the organiser before you go.
+            </p>
+          )}
 
           <div className="flex items-center justify-center gap-4 mt-5 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground flex-wrap">
             <span>Fetched {fetchedLabel}</span>
@@ -142,11 +167,10 @@ export default function Home() {
         {/* Weekend days */}
         <div className="space-y-14">
           {weekend.map((day) => {
-            const dayMarkets = getMarketsForDay(markets, day.name);
-            if (dayMarkets.length === 0) return null;
+            const dayMarkets = getMarketsForCalendarDay(markets, day.name, day.date);
 
             return (
-              <section key={day.name}>
+              <section key={day.dateKey}>
                 <div className="flex items-end justify-between mb-6 gap-4 pb-3 border-b border-border">
                   <div>
                     <div className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-1">
@@ -171,10 +195,17 @@ export default function Home() {
                   </div>
                 </div>
 
+                {dayMarkets.length === 0 ? (
+                  <p className="text-sm text-muted-foreground border border-dashed border-border px-4 py-6 text-center leading-relaxed">
+                    No markets in the almanack for this {day.name.toLowerCase()} — seasonal breaks,
+                    holidays, or one-off closures may apply. Try the other day or verify with
+                    organisers.
+                  </p>
+                ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {dayMarkets.map((market) => (
                     <Link
-                      key={`${day.name}-${market.id}`}
+                      key={`${day.dateKey}-${market.id}`}
                       href={`/markets/${market.id}`}
                       className="block hover:-translate-y-0.5 transition-transform"
                     >
@@ -184,13 +215,36 @@ export default function Home() {
                         isToday={day.isToday}
                         fetchedAt={fetchedAt}
                         redditMentions={mentionsByMarketId.get(market.id) ?? 0}
+                        isNewInTown={newInTownIds.has(market.id)}
                       />
                     </Link>
                   ))}
                 </div>
+                )}
               </section>
             );
           })}
+        </div>
+
+        {/* Optional: peek at the following weekend without cluttering the main view */}
+        <div className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
+          {weekendOffset === 0 ? (
+            <button
+              type="button"
+              onClick={() => setWeekendOffset(1)}
+              className="text-[11px] font-mono uppercase tracking-[0.2em] text-muted-foreground border border-border px-4 py-2 hover:bg-secondary/40 hover:text-foreground transition-colors"
+            >
+              Next weekend &mdash; Volume II →
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setWeekendOffset(0)}
+              className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent border border-accent/40 px-4 py-2 hover:bg-accent/10 transition-colors"
+            >
+              ← Back to this weekend (Volume I)
+            </button>
+          )}
         </div>
 
         {/* Other weekday-only markets */}
@@ -206,7 +260,9 @@ export default function Home() {
                 Weekday Markets
               </h3>
               <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mt-2">
-                Not open this weekend
+                {weekendOffset === 0
+                  ? 'Not open this Saturday & Sunday'
+                  : 'Not open that Saturday & Sunday'}
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 opacity-70">
@@ -219,6 +275,7 @@ export default function Home() {
                       dayName={firstDay}
                       fetchedAt={fetchedAt}
                       redditMentions={mentionsByMarketId.get(m.id) ?? 0}
+                      isNewInTown={newInTownIds.has(m.id)}
                     />
                   </Link>
                 );

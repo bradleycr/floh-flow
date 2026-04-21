@@ -38,6 +38,7 @@ interface MarketDetailProps {
   redditPosts?: RedditFeedPost[];
   redditLoading?: boolean;
   fetchedAt?: string | null;
+  isNewInTown?: boolean;
 }
 
 export default function MarketDetail({
@@ -46,6 +47,7 @@ export default function MarketDetail({
   redditPosts = [],
   redditLoading = false,
   fetchedAt,
+  isNewInTown = false,
 }: MarketDetailProps) {
   const { isOpen, statusLabel, confidence } = isMarketOpenNow(market);
   const nextDay = getNextOperatingDay(market);
@@ -62,8 +64,13 @@ export default function MarketDetail({
             <p className="text-sm text-muted-foreground mb-1">
               {market.neighborhood}
             </p>
-            <h1 className="font-serif text-3xl md:text-4xl font-semibold text-foreground mb-2 tracking-tight text-balance">
+            <h1 className="font-serif text-3xl md:text-4xl font-semibold text-foreground mb-2 tracking-tight text-balance flex flex-wrap items-center gap-3">
               {market.name}
+              {isNewInTown && (
+                <span className="inline-block align-middle bg-accent text-accent-foreground px-2 py-0.5 text-[9px] font-mono uppercase tracking-[0.2em] shrink-0">
+                  New in Town
+                </span>
+              )}
             </h1>
             <div className="flex items-center gap-3 flex-wrap">
               <div

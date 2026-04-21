@@ -4,7 +4,7 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
 if (!supabaseUrl || !supabaseKey) {
-  console.warn('[v0] Supabase credentials not found. App will not have data persistence.');
+  console.warn('[floh-flow] Supabase credentials not found. App will not have data persistence.');
 }
 
 export const supabase = createClient(supabaseUrl, supabaseKey);
@@ -17,7 +17,7 @@ export async function getMarkets() {
     .order('popularity_score', { ascending: false });
   
   if (error) {
-    console.error('[v0] Error fetching markets:', error);
+    console.error('[floh-flow] Error fetching markets:', error);
     return [];
   }
   return data;
@@ -31,7 +31,7 @@ export async function getMarketById(id: string) {
     .single();
   
   if (error) {
-    console.error('[v0] Error fetching market:', error);
+    console.error('[floh-flow] Error fetching market:', error);
     return null;
   }
   return data;
@@ -46,7 +46,7 @@ export async function getMarketCheckIns(marketId: string) {
     .limit(100);
   
   if (error) {
-    console.error('[v0] Error fetching check-ins:', error);
+    console.error('[floh-flow] Error fetching check-ins:', error);
     return [];
   }
   return data;
@@ -59,7 +59,7 @@ export async function createCheckIn(checkIn: any) {
     .select();
   
   if (error) {
-    console.error('[v0] Error creating check-in:', error);
+    console.error('[floh-flow] Error creating check-in:', error);
     return null;
   }
   return data[0];
@@ -74,7 +74,7 @@ export async function getInstagramPosts(marketId: string) {
     .limit(20);
   
   if (error) {
-    console.error('[v0] Error fetching Instagram posts:', error);
+    console.error('[floh-flow] Error fetching Instagram posts:', error);
     return [];
   }
   return data;
@@ -88,7 +88,7 @@ export async function getMarketLiveStatus(marketId: string) {
     .single();
   
   if (error) {
-    console.error('[v0] Error fetching live status:', error);
+    console.error('[floh-flow] Error fetching live status:', error);
     return null;
   }
   return data;

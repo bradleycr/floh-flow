@@ -20,7 +20,7 @@ export async function GET(
       data: market,
     });
   } catch (error) {
-    console.error('[v0] Error in GET /api/markets/[id]:', error);
+    console.error('[floh-flow] Error in GET /api/markets/[id]:', error);
     return Response.json(
       { success: false, error: 'Failed to fetch market' },
       { status: 500 }

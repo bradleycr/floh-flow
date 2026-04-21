@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     const apiKey = process.env.GOOGLE_PLACES_API_KEY;
 
     if (!apiKey) {
-      console.warn('[v0] GOOGLE_PLACES_API_KEY not set. Using mock data.');
+      console.warn('[floh-flow] GOOGLE_PLACES_API_KEY not set. Using mock data.');
       return Response.json({
         success: true,
         data: {
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
-    console.error('[v0] Error in POST /api/google-places:', error);
+    console.error('[floh-flow] Error in POST /api/google-places:', error);
     return Response.json(
       { success: false, error: 'Failed to fetch place data' },
       { status: 500 }

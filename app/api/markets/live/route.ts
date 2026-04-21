@@ -62,7 +62,7 @@ type ChatterItem = {
 
 const REDDIT_BASE = 'https://www.reddit.com';
 const REDDIT_USER_AGENT =
-  'web:bradleycr.floh-flow:v0.1 (by /u/bradleycr)';
+  'web:bradleycr.floh-flow:1.0 (by /u/bradleycr)';
 const ALLOWED_REDDIT_SUBREDDITS = new Set(['berlin', 'askberliners']);
 
 type MarketRedditConfig = {
@@ -99,8 +99,13 @@ const MARKET_REDDIT_CONFIG: Record<string, MarketRedditConfig> = {
   },
   '7': {
     query:
-      '"Straße des 17. Juni" flohmarkt OR "Strasse des 17. Juni" flohmarkt OR "17 juni" flohmarkt',
-    aliases: ['strasse des 17. juni flohmarkt', '17 juni flohmarkt'],
+      '"Berliner Trödelmarkt" OR "Berliner Troedelmarkt" OR "Straße des 17. Juni" flohmarkt OR "Strasse des 17. Juni" flohmarkt OR "17 juni" flohmarkt',
+    aliases: [
+      'berliner trodelmarkt',
+      'berliner trödelmarkt',
+      'strasse des 17. juni flohmarkt',
+      '17 juni flohmarkt',
+    ],
   },
   '8': {
     query: '"Herrfurthplatz Flohmarkt" OR herrfurthplatz flohmarkt',
@@ -282,7 +287,7 @@ export async function GET() {
    * Build ticker items. Each item is directly clickable → opens the
    * Reddit thread. We sort by freshness so the newest chatter leads.
    */
-  const recentChatter: ChatterItem[] = signals
+  const recentChatterFromSignals: ChatterItem[] = signals
     .flatMap((s) =>
       s.posts.map((p) => ({
         marketId: s.marketId,
@@ -296,12 +301,44 @@ export async function GET() {
     .sort((a, b) => b.created_utc - a.created_utc)
     .slice(0, 8);
 
+  /**
+   * Production often has no Reddit OAuth and/or no matching threads — the UI
+   * would hide the ticker entirely. These are real Reddit URLs (search & feed)
+   * so the marquee still runs and readers can dig in.
+   */
+  const fallbackChatter: ChatterItem[] = [
+    {
+      marketId: null,
+      title: 'Search r/berlin for fresh Flohmarkt threads',
+      permalink:
+        'https://www.reddit.com/r/berlin/search/?q=flohmarkt&restrict_sr=1&sort=new',
+      score: 0,
+      created_utc: Math.floor(Date.now() / 1000) - 120,
+      subreddit: 'berlin',
+    },
+    {
+      marketId: null,
+      title: 'Ask Berliners what is on this weekend',
+      permalink:
+        'https://www.reddit.com/r/askberliners/search/?q=flohmarkt&restrict_sr=1&sort=new',
+      score: 0,
+      created_utc: Math.floor(Date.now() / 1000) - 240,
+      subreddit: 'askberliners',
+    },
+  ];
+
+  const recentChatter =
+    recentChatterFromSignals.length > 0
+      ? recentChatterFromSignals
+      : fallbackChatter;
+
   return NextResponse.json({
     markets,
     fetchedAt,
     sources: {
       seed: BERLIN_MARKETS.length,
-      redditSignals: recentChatter.length,
+      /** Matched Reddit threads (not fallback ticker links). */
+      redditSignals: recentChatterFromSignals.length,
       redditAuth: Boolean(process.env.REDDIT_CLIENT_ID && process.env.REDDIT_CLIENT_SECRET),
     },
     recentChatter,

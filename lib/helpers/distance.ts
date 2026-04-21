@@ -75,7 +75,7 @@ export function formatDistance(distanceKm: number): string {
 export async function getUserLocation(): Promise<{ lat: number; lng: number } | null> {
   return new Promise((resolve) => {
     if (!navigator.geolocation) {
-      console.error('[v0] Geolocation not supported');
+      console.error('[floh-flow] Geolocation not supported');
       resolve(null);
       return;
     }
@@ -88,7 +88,7 @@ export async function getUserLocation(): Promise<{ lat: number; lng: number } | 
         });
       },
       (error) => {
-        console.error('[v0] Geolocation error:', error);
+        console.error('[floh-flow] Geolocation error:', error);
         resolve(null);
       }
     );
