@@ -16,6 +16,12 @@ export const BERLIN_MARKETS: Market[] = [
     instagram_handle: 'mauerparkflohmarkt',
     instagram_hashtag: '#mauerparkflohmarkt',
     official_website_url: 'https://www.mauerpark.info/kultur/flohmarkt/',
+    hero_image: {
+      url: 'https://upload.wikimedia.org/wikipedia/commons/0/04/Berlin-Mauerpark-Flohmarkt_%282%29.jpg',
+      source_url:
+        'https://commons.wikimedia.org/wiki/File:Berlin-Mauerpark-Flohmarkt_%282%29.jpg',
+      caption: 'Sunday flea market at Mauerpark',
+    },
     google_place_id: 'ChIJFa6HBLdOqEcRs6qj_sXWyBk',
     price_level: '$$',
     popularity_score: 95,
@@ -38,6 +44,12 @@ export const BERLIN_MARKETS: Market[] = [
     instagram_handle: 'nowkoelln_flowmarkt',
     instagram_hashtag: '#nowkoellnflowmarkt',
     official_website_url: 'https://www.nowkoelln.de/',
+    hero_image: {
+      url: 'https://upload.wikimedia.org/wikipedia/commons/b/bd/Neuk%C3%B6lln_Maybachufer_Markt-004.jpg',
+      source_url:
+        'https://commons.wikimedia.org/wiki/File:Neuk%C3%B6lln_Maybachufer_Markt-004.jpg',
+      caption: 'Market stalls along Maybachufer (same strip as the Flowmarkt)',
+    },
     google_place_id: 'ChIJ15TGNNBOqEcRqUQCwrC1k-A',
     price_level: '$$',
     popularity_score: 78,
@@ -60,6 +72,12 @@ export const BERLIN_MARKETS: Market[] = [
     instagram_hashtag: '#boxhagenflohmarkt',
     info_page_url:
       'https://www.berlin.de/special/shopping/flohmaerkte/1998240-1724959-flohmarkt-am-boxhagener-platz.html',
+    hero_image: {
+      url: 'https://upload.wikimedia.org/wikipedia/commons/e/e6/BoxhagenerPlatzFleamarket.jpg',
+      source_url:
+        'https://commons.wikimedia.org/wiki/File:BoxhagenerPlatzFleamarket.jpg',
+      caption: 'Sunday flea market on Boxhagener Platz',
+    },
     price_level: '$',
     popularity_score: 82,
     last_verified_timestamp: new Date().toISOString(),
@@ -80,6 +98,12 @@ export const BERLIN_MARKETS: Market[] = [
     typical_items: ['vintage fashion', 'designer pieces', 'jewelry', 'accessories'],
     instagram_hashtag: '#arkonaplatzflohmarkt',
     official_website_url: 'https://www.flohmarkt-arkonaplatz.de/',
+    hero_image: {
+      url: 'https://upload.wikimedia.org/wikipedia/commons/e/e9/Berlin_Arkonaplatz_Flohmarkt.jpg',
+      source_url:
+        'https://commons.wikimedia.org/wiki/File:Berlin_Arkonaplatz_Flohmarkt.jpg',
+      caption: 'Flohmarkt am Arkonaplatz',
+    },
     price_level: '$$$',
     popularity_score: 72,
     last_verified_timestamp: new Date().toISOString(),
@@ -101,6 +125,12 @@ export const BERLIN_MARKETS: Market[] = [
     typical_items: ['furniture', 'books', 'household goods', 'vintage'],
     info_page_url:
       'https://www.berlin.de/special/shopping/flohmaerkte/2222392-1724959-flohmarkt-am-marheinekeplatz-in-der-berg.html',
+    hero_image: {
+      url: 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Berlin-Kreuzberg_Marheinekeplatz.jpg',
+      source_url:
+        'https://commons.wikimedia.org/wiki/File:Berlin-Kreuzberg_Marheinekeplatz.jpg',
+      caption: 'Marheinekeplatz — the flea market sets up on this square',
+    },
     price_level: '$',
     popularity_score: 55,
     last_verified_timestamp: new Date().toISOString(),
@@ -122,6 +152,12 @@ export const BERLIN_MARKETS: Market[] = [
     typical_items: ['art', 'vintage', 'music equipment', 'collectibles'],
     instagram_hashtag: '#rawgelandeflohmarkt',
     official_website_url: 'https://www.rawflohmarkt.de/',
+    hero_image: {
+      url: 'https://upload.wikimedia.org/wikipedia/commons/0/0b/%2820240421%29_RAW-Flohmarkt_01.jpg',
+      source_url:
+        'https://commons.wikimedia.org/wiki/File:%2820240421%29_RAW-Flohmarkt_01.jpg',
+      caption: 'RAW-Gelände flea market, Friedrichshain',
+    },
     price_level: '$$',
     popularity_score: 68,
     last_verified_timestamp: new Date().toISOString(),
@@ -142,6 +178,13 @@ export const BERLIN_MARKETS: Market[] = [
     vibe_tags: ['large-scale', 'international', 'casual'],
     typical_items: ['clothing', 'shoes', 'accessories', 'household goods'],
     official_website_url: 'https://berlinertroedelmarkt.com/start.html',
+    hero_image: {
+      url: 'https://upload.wikimedia.org/wikipedia/commons/d/dc/Flohmarkt_Tiergarten_-_panoramio.jpg',
+      source_url:
+        'https://commons.wikimedia.org/wiki/File:Flohmarkt_Tiergarten_-_panoramio.jpg',
+      caption:
+        'Open-air flea market in Tiergarten (same area as the Straße des 17. Juni market)',
+    },
     google_place_id: 'ChIJQxYLgFxOqEcRHr-Uz8RNMTA',
     price_level: '$',
     popularity_score: 65,
@@ -162,6 +205,12 @@ export const BERLIN_MARKETS: Market[] = [
     vibe_tags: ['new', 'hip', 'local', 'undiscovered'],
     typical_items: ['vintage clothing', 'records', 'books', 'small furniture'],
     instagram_hashtag: '#herrfurthplatzflohmarkt',
+    hero_image: {
+      url: 'https://upload.wikimedia.org/wikipedia/commons/b/b3/Berlin_-_Genezarethkirche%2C_Herrfurthplatz.jpg',
+      source_url:
+        'https://commons.wikimedia.org/wiki/File:Berlin_-_Genezarethkirche,_Herrfurthplatz.jpg',
+      caption: 'Herrfurthplatz — square where markets are held',
+    },
     price_level: '$',
     popularity_score: 62,
     last_verified_timestamp: new Date().toISOString(),
@@ -182,6 +231,12 @@ export const BERLIN_MARKETS: Market[] = [
     typical_items: ['vintage', 'art prints', 'ceramics', 'clothing'],
     instagram_hashtag: '#maybachuferflohmarkt',
     official_website_url: 'https://www.maybachufer.de/',
+    hero_image: {
+      url: 'https://upload.wikimedia.org/wikipedia/commons/4/4f/Berlin-Maybachufer-Neuk%C3%B6lln_Flohmarkt.jpg',
+      source_url:
+        'https://commons.wikimedia.org/wiki/File:Berlin-Maybachufer-Neuk%C3%B6lln_Flohmarkt.jpg',
+      caption: 'Flohmarkt scene on the Maybachufer embankment',
+    },
     price_level: '$$',
     popularity_score: 70,
     last_verified_timestamp: new Date().toISOString(),

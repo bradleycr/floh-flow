@@ -15,11 +15,24 @@ export type Market = {
   /** Authoritative third-party listing (e.g. Berlin.de) when there is no standalone organiser URL. */
   info_page_url?: string;
   google_place_id?: string;
+  /**
+   * Editorial photo from Wikimedia Commons (direct upload URL).
+   * Always paired with a file page link so anyone can verify license & photographer.
+   */
+  hero_image?: MarketHeroImage;
   price_level: PriceLevel;
   popularity_score: number;
   last_verified_timestamp: string;
   created_at: string;
   updated_at: string;
+};
+
+export type MarketHeroImage = {
+  url: string;
+  /** Commons file page — author, date, and license live here. */
+  source_url: string;
+  /** Honest one-liner: what the photo actually shows. */
+  caption: string;
 };
 
 export type WeeklySchedule = {

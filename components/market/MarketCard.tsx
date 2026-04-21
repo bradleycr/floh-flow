@@ -15,6 +15,7 @@
 
 import { Market } from '@/lib/types';
 import { getMarketDayHours } from '@/lib/helpers/weekend';
+import MarketHeroImage from './MarketHeroImage';
 
 interface MarketCardProps {
   market: Market;
@@ -62,10 +63,12 @@ export default function MarketCard({
       <span className="pointer-events-none absolute -bottom-px -right-px w-2.5 h-2.5 border-b border-r border-accent" />
 
       {isNew && (
-        <div className="absolute -top-2 left-4 bg-accent text-accent-foreground px-2 py-0.5 text-[9px] font-mono uppercase tracking-[0.2em]">
+        <div className="absolute -top-2 left-4 z-10 bg-accent text-accent-foreground px-2 py-0.5 text-[9px] font-mono uppercase tracking-[0.2em]">
           New in Town
         </div>
       )}
+
+      <MarketHeroImage market={market} variant="card" />
 
       <div className="p-5">
         {/* neighborhood + price */}

@@ -29,6 +29,7 @@ import { STATUS_COLORS } from '@/lib/constants';
 import MarketGallery from './MarketGallery';
 import MarketRedditFeed, { RedditFeedPost } from './MarketRedditFeed';
 import MarketProvenance from './MarketProvenance';
+import MarketHeroImage from './MarketHeroImage';
 import Link from 'next/link';
 
 interface MarketDetailProps {
@@ -121,6 +122,8 @@ export default function MarketDetail({
           </div>
         </div>
       </div>
+
+      <MarketHeroImage market={market} variant="detail" />
 
       {/* Map embed */}
       <div className="w-full h-96 border border-border overflow-hidden bg-card">
