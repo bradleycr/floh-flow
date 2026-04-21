@@ -10,6 +10,10 @@ export type Market = {
   typical_items: string[];
   instagram_handle?: string;
   instagram_hashtag?: string;
+  /** Verified organiser-owned site (never invented). */
+  official_website_url?: string;
+  /** Authoritative third-party listing (e.g. Berlin.de) when there is no standalone organiser URL. */
+  info_page_url?: string;
   google_place_id?: string;
   price_level: PriceLevel;
   popularity_score: number;

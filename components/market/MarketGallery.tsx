@@ -1,18 +1,39 @@
 'use client';
 
+/**
+ * MarketGallery
+ *
+ * The Instagram half of the "Live Feed" on a market's detail page.
+ *
+ * Design choices:
+ *   • If we have no real Instagram API data, we render nothing.
+ *   • No placeholders, no mock tiles, no "pretend live" content.
+ *   • If a real image fails to load, we quietly drop it.
+ */
+
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { InstagramPost } from '@/lib/types';
+
+type GalleryPost = {
+  id: string;
+  instagram_post_id: string;
+  image_url: string;
+  source_url?: string;
+  caption: string;
+  posted_at: string;
+  likes: number;
+  mock?: boolean;
+};
 
 interface MarketGalleryProps {
   marketHandle?: string;
   marketId: string;
 }
 
-export default function MarketGallery({ marketHandle, marketId }: MarketGalleryProps) {
-  const [posts, setPosts] = useState<InstagramPost[]>([]);
+export default function MarketGallery({ marketHandle }: MarketGalleryProps) {
+  const [posts, setPosts] = useState<GalleryPost[]>([]);
+  const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [isAvailable, setIsAvailable] = useState(true);
 
   useEffect(() => {
     if (!marketHandle) {
@@ -20,115 +41,129 @@ export default function MarketGallery({ marketHandle, marketId }: MarketGalleryP
       return;
     }
 
+    let cancelled = false;
+
     const fetchPosts = async () => {
       try {
         setIsLoading(true);
-        setError(null);
 
-        const response = await fetch(`/api/instagram/${encodeURIComponent(marketHandle)}`);
+        const response = await fetch(
+          `/api/instagram/${encodeURIComponent(marketHandle)}`
+        );
         const result = await response.json();
+
+        if (cancelled) return;
 
         if (result.success) {
           setPosts(result.data || []);
+          setIsAvailable(true);
         } else {
-          setError(result.error || 'Failed to load posts');
+          setPosts([]);
+          setIsAvailable(false);
         }
       } catch (err) {
-        console.error('[v0] Error fetching Instagram posts:', err);
-        setError('Failed to load Instagram posts');
+        if (cancelled) return;
+        console.error('[gallery] failed:', err);
+        setPosts([]);
+        setIsAvailable(false);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     fetchPosts();
+    return () => {
+      cancelled = true;
+    };
   }, [marketHandle]);
 
-  if (!marketHandle) {
-    return null;
-  }
+  if (!marketHandle) return null;
 
-  if (isLoading) {
-    return (
-      <div className="bg-card border border-border rounded-lg p-5">
-        <h2 className="font-semibold text-foreground mb-4">Live Feed</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="aspect-square bg-secondary rounded-lg animate-pulse"
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="bg-card border border-border rounded-lg p-5">
-        <h2 className="font-semibold text-foreground mb-3">Live Feed</h2>
-        <p className="text-sm text-muted-foreground">{error}</p>
-      </div>
-    );
-  }
-
-  if (posts.length === 0) {
-    return (
-      <div className="bg-card border border-border rounded-lg p-5">
-        <h2 className="font-semibold text-foreground mb-3">Live Feed</h2>
-        <p className="text-sm text-muted-foreground">
-          No recent posts. Follow @{marketHandle} on Instagram for updates.
-        </p>
-      </div>
-    );
-  }
+  const visible = posts.filter((p) => !hiddenIds.has(p.id));
+  if (!isLoading && (!isAvailable || visible.length === 0)) return null;
 
   return (
-    <div className="bg-card border border-border rounded-lg p-5">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="font-semibold text-foreground">Live Feed</h2>
+    <section className="border border-border bg-card p-5">
+      <header className="flex items-center justify-between mb-4 gap-3">
+        <div>
+          <h2 className="font-serif text-xl text-foreground leading-tight">
+            Live Feed
+          </h2>
+          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mt-1">
+            Instagram · @{marketHandle}
+          </p>
+        </div>
         <a
           href={`https://instagram.com/${marketHandle}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs text-primary hover:underline"
+          className="text-[11px] font-mono uppercase tracking-widest text-accent hover:underline shrink-0"
         >
-          View on Instagram →
+          View on Instagram ↗
         </a>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {posts.map((post) => (
-          <a
-            key={post.id}
-            href={`https://instagram.com/p/${post.instagram_post_id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative aspect-square rounded-lg overflow-hidden border border-border hover:border-primary transition-colors"
-          >
-            <img
-              src={post.image_url}
-              alt={post.caption}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+      {isLoading && (
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div
+              key={i}
+              className="aspect-square bg-secondary animate-pulse border border-border"
             />
+          ))}
+        </div>
+      )}
 
-            {/* Hover overlay with likes */}
-            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <div className="text-center text-white">
-                <p className="text-lg font-semibold">{post.likes}</p>
-                <p className="text-xs">likes</p>
+      {!isLoading && visible.length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {visible.map((post) => (
+            <a
+              key={post.id}
+              href={
+                post.source_url ?? `https://instagram.com/${marketHandle}`
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative aspect-square overflow-hidden border border-border hover:border-accent transition-colors block"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={post.image_url}
+                alt={post.caption}
+                loading="lazy"
+                onError={() => {
+                  setHiddenIds((prev) => {
+                    const next = new Set(prev);
+                    next.add(post.id);
+                    return next;
+                  });
+                }}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+              />
+
+              <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                <p className="text-[10px] text-white/90 line-clamp-2 leading-snug">
+                  {post.caption}
+                </p>
+                <p className="text-[9px] text-white/60 font-mono mt-1 tabular-nums">
+                  ♥ {post.likes}
+                </p>
               </div>
-            </div>
-          </a>
-        ))}
-      </div>
+            </a>
+          ))}
+        </div>
+      )}
 
-      {posts.length > 0 && (
-        <p className="text-xs text-muted-foreground mt-4">
-          {posts.length} recent posts • Last updated {new Date().toLocaleTimeString()}
+      {!isLoading && visible.length > 0 && (
+        <p className="mt-4 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground/80">
+          {visible.length} recent · updated{' '}
+          {new Date().toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Europe/Berlin',
+          })}
         </p>
       )}
-    </div>
+    </section>
   );
 }

@@ -1,45 +1,82 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+/**
+ * Home
+ *
+ * The almanack's front page. It does three things well:
+ *   1. Pulls a freshly-built "live" payload that blends seed data with
+ *      Reddit chatter.
+ *   2. Splits markets into "this weekend" vs. "weekday-only" sections.
+ *   3. Hands each MarketCard the context it needs to be honest about
+ *      its recency and any live mentions.
+ *
+ * The scrolling Ticker at the very top is now a real set of clickable
+ * Reddit threads — readers can trace every headline back to its source.
+ */
+
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Header from '@/components/layout/Header';
+import Ticker, { TickerItem } from '@/components/layout/Ticker';
 import MarketCard from '@/components/market/MarketCard';
 import { Market } from '@/lib/types';
 import { BERLIN_MARKETS } from '@/lib/constants';
 import { getUpcomingWeekend, getMarketsForDay } from '@/lib/helpers/weekend';
 
+type Signal = {
+  marketId: string;
+  mentions: number;
+};
+
 type LiveData = {
   markets: Market[];
   fetchedAt: string;
   sources?: { seed: number; redditSignals: number };
-  recentChatter?: { marketId: string; title: string }[];
+  recentChatter?: TickerItem[];
+  signals?: Signal[];
 };
 
 export default function Home() {
   const [markets, setMarkets] = useState<Market[]>(BERLIN_MARKETS);
   const [fetchedAt, setFetchedAt] = useState<string | null>(null);
   const [redditCount, setRedditCount] = useState(0);
-  const [chatter, setChatter] = useState<{ marketId: string; title: string }[]>([]);
+  const [chatter, setChatter] = useState<TickerItem[]>([]);
+  const [signals, setSignals] = useState<Signal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadLive = async () => {
       try {
         const res = await fetch('/api/markets/live', { cache: 'no-store' });
         if (res.ok) {
           const data: LiveData = await res.json();
+          if (cancelled) return;
           setMarkets(data.markets);
           setFetchedAt(data.fetchedAt);
-          setRedditCount(data.sources?.redditSignals || 0);
-          setChatter(data.recentChatter || []);
+          setRedditCount(data.sources?.redditSignals ?? 0);
+          setChatter(data.recentChatter ?? []);
+          setSignals(data.signals ?? []);
         }
       } catch (err) {
-        console.log('[v0] live fetch failed', err);
+        console.log('[home] live fetch failed', err);
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
-      setIsLoading(false);
     };
     loadLive();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const mentionsByMarketId = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const s of signals) m.set(s.marketId, s.mentions);
+    return m;
+  }, [signals]);
 
   const weekend = getUpcomingWeekend();
   const thisWeekendIds = new Set<string>();
@@ -65,22 +102,7 @@ export default function Home() {
     <div className="min-h-screen bg-background texture-parchment">
       <Header />
 
-      {/* Live Reddit marquee */}
-      {chatter.length > 0 && (
-        <div className="border-b border-border bg-secondary/30 overflow-hidden">
-          <div className="flex whitespace-nowrap animate-marquee py-2">
-            {[...chatter, ...chatter].map((c, i) => (
-              <span
-                key={i}
-                className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground mx-6 shrink-0"
-              >
-                <span className="text-accent mr-2">◈</span>
-                r/berlin &mdash; {c.title.slice(0, 90)}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+      <Ticker items={chatter} />
 
       <main className="container mx-auto px-4 py-10 max-w-4xl">
         {/* Hero */}
@@ -96,7 +118,8 @@ export default function Home() {
           </div>
 
           <h2 className="font-serif text-4xl md:text-6xl font-medium tracking-tight text-foreground leading-[0.95] mb-4 text-balance">
-            This Weekend <span className="italic font-light text-accent">in Berlin</span>
+            This Weekend{' '}
+            <span className="italic font-light text-accent">in Berlin</span>
           </h2>
 
           <p className="text-sm md:text-base text-muted-foreground max-w-xl mx-auto leading-relaxed text-pretty">
@@ -159,6 +182,8 @@ export default function Home() {
                         market={market}
                         dayName={day.name}
                         isToday={day.isToday}
+                        fetchedAt={fetchedAt}
+                        redditMentions={mentionsByMarketId.get(market.id) ?? 0}
                       />
                     </Link>
                   ))}
@@ -189,7 +214,12 @@ export default function Home() {
                 const firstDay = Object.keys(m.weekly_schedule)[0];
                 return (
                   <Link key={m.id} href={`/markets/${m.id}`} className="block">
-                    <MarketCard market={m} dayName={firstDay} />
+                    <MarketCard
+                      market={m}
+                      dayName={firstDay}
+                      fetchedAt={fetchedAt}
+                      redditMentions={mentionsByMarketId.get(m.id) ?? 0}
+                    />
                   </Link>
                 );
               })}

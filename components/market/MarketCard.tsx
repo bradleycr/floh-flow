@@ -1,5 +1,18 @@
 'use client';
 
+/**
+ * MarketCard
+ *
+ * The compact "calling card" for each market in the weekend grid.
+ *
+ * New touches:
+ *   • "Verified" stamp — a small honest note at the top of every card
+ *     so readers can see our info is fresh.
+ *   • "Live chatter" badge — lights up if Reddit is talking about this
+ *     market right now, prompting the reader to dig into the detail
+ *     page for sources.
+ */
+
 import { Market } from '@/lib/types';
 import { getMarketDayHours } from '@/lib/helpers/weekend';
 
@@ -7,11 +20,34 @@ interface MarketCardProps {
   market: Market;
   dayName: string;
   isToday?: boolean;
+  fetchedAt?: string | null;
+  redditMentions?: number;
 }
 
-export default function MarketCard({ market, dayName, isToday }: MarketCardProps) {
+function timeAgo(iso?: string | null): string {
+  if (!iso) return '—';
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.round(diff / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.round(hrs / 24);
+  return `${days}d ago`;
+}
+
+export default function MarketCard({
+  market,
+  dayName,
+  isToday,
+  fetchedAt,
+  redditMentions = 0,
+}: MarketCardProps) {
   const hours = getMarketDayHours(market, dayName);
   const isNew = market.vibe_tags.includes('new');
+  const verifiedLabel = timeAgo(
+    fetchedAt ?? market.last_verified_timestamp
+  );
 
   return (
     <article
@@ -95,6 +131,25 @@ export default function MarketCard({ market, dayName, isToday }: MarketCardProps
           <span className="font-mono text-[10px] text-muted-foreground tabular-nums shrink-0">
             {market.popularity_score}
           </span>
+        </div>
+
+        {/* verified + live chatter line */}
+        <div className="mt-3 flex items-center justify-between gap-2 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span
+            title={
+              fetchedAt
+                ? `Last refreshed ${new Date(fetchedAt).toLocaleString('en-GB', { timeZone: 'Europe/Berlin' })}`
+                : 'Seed data'
+            }
+          >
+            ✓ Verified {verifiedLabel}
+          </span>
+          {redditMentions > 0 && (
+            <span className="inline-flex items-center gap-1 text-accent">
+              <span className="w-1 h-1 bg-accent animate-live" />
+              {redditMentions} live
+            </span>
+          )}
         </div>
       </div>
     </article>

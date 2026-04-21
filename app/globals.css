@@ -127,7 +127,16 @@
 }
 
 .animate-marquee {
-  animation: marquee 45s linear infinite;
+  animation: marquee 60s linear infinite;
+  will-change: transform;
+}
+
+/*
+ * Pause the ticker when the reader hovers over it — this is what lets
+ * them read and actually click through to the linked Reddit thread.
+ */
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 /* Aged parchment texture overlay */
