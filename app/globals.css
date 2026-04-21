@@ -4,53 +4,58 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.97 0 0);
-  --foreground: oklch(0.12 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.12 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.12 0 0);
-  --primary: oklch(0.12 0 0);
-  --primary-foreground: oklch(0.97 0 0);
-  --secondary: oklch(0.92 0 0);
-  --secondary-foreground: oklch(0.12 0 0);
-  --muted: oklch(0.92 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent: oklch(0.75 0.15 85);
-  --accent-foreground: oklch(0.15 0 0);
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.88 0 0);
-  --input: oklch(0.95 0 0);
-  --ring: oklch(0.12 0 0);
+  /* Renaissance fair meets Berlin brutalism */
+  --background: oklch(0.14 0.015 45);
+  --foreground: oklch(0.92 0.04 75);
+  --card: oklch(0.18 0.02 40);
+  --card-foreground: oklch(0.92 0.04 75);
+  --popover: oklch(0.16 0.015 40);
+  --popover-foreground: oklch(0.92 0.04 75);
+  --primary: oklch(0.92 0.04 75);
+  --primary-foreground: oklch(0.14 0.015 45);
+  --secondary: oklch(0.22 0.03 30);
+  --secondary-foreground: oklch(0.92 0.04 75);
+  --muted: oklch(0.22 0.02 40);
+  --muted-foreground: oklch(0.65 0.03 70);
+  --accent: oklch(0.72 0.14 65);
+  --accent-foreground: oklch(0.14 0.015 45);
+  --destructive: oklch(0.45 0.18 25);
+  --destructive-foreground: oklch(0.95 0.02 75);
+  --border: oklch(0.28 0.03 50);
+  --input: oklch(0.22 0.02 40);
+  --ring: oklch(0.72 0.14 65);
+  --wine: oklch(0.38 0.13 20);
+  --gold: oklch(0.72 0.14 65);
+  --parchment: oklch(0.92 0.04 75);
   --radius: 0rem;
 }
 
 .dark {
-  --background: oklch(0.06 0 0);
-  --foreground: oklch(0.92 0 0);
-  --card: oklch(0.09 0 0);
-  --card-foreground: oklch(0.92 0 0);
-  --popover: oklch(0.09 0 0);
-  --popover-foreground: oklch(0.92 0 0);
-  --primary: oklch(0.92 0 0);
-  --primary-foreground: oklch(0.06 0 0);
-  --secondary: oklch(0.13 0 0);
-  --secondary-foreground: oklch(0.8 0 0);
-  --muted: oklch(0.15 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent: oklch(0.78 0.14 85);
-  --accent-foreground: oklch(0.1 0 0);
-  --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(0.95 0 0);
-  --border: oklch(0.18 0 0);
-  --input: oklch(0.11 0 0);
-  --ring: oklch(0.92 0 0);
+  --background: oklch(0.14 0.015 45);
+  --foreground: oklch(0.92 0.04 75);
+  --card: oklch(0.18 0.02 40);
+  --card-foreground: oklch(0.92 0.04 75);
+  --popover: oklch(0.16 0.015 40);
+  --popover-foreground: oklch(0.92 0.04 75);
+  --primary: oklch(0.92 0.04 75);
+  --primary-foreground: oklch(0.14 0.015 45);
+  --secondary: oklch(0.22 0.03 30);
+  --secondary-foreground: oklch(0.92 0.04 75);
+  --muted: oklch(0.22 0.02 40);
+  --muted-foreground: oklch(0.65 0.03 70);
+  --accent: oklch(0.72 0.14 65);
+  --accent-foreground: oklch(0.14 0.015 45);
+  --destructive: oklch(0.45 0.18 25);
+  --destructive-foreground: oklch(0.95 0.02 75);
+  --border: oklch(0.28 0.03 50);
+  --input: oklch(0.22 0.02 40);
+  --ring: oklch(0.72 0.14 65);
 }
 
 @theme inline {
   --font-sans: 'Geist', 'Geist Fallback', system-ui, sans-serif;
   --font-mono: 'Geist Mono', 'Geist Mono Fallback', monospace;
+  --font-serif: 'Fraunces', 'Times New Roman', serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -70,10 +75,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius));
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius));
-  --radius-xl: calc(var(--radius));
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
 }
 
 @layer base {
@@ -82,6 +87,12 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv01";
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.02em;
+    font-feature-settings: "ss01", "salt", "dlig";
   }
 }
 
@@ -110,13 +121,35 @@
   animation: pulse-live 2s ease-in-out infinite;
 }
 
-@keyframes ping-slow {
-  75%, 100% {
-    transform: scale(2);
-    opacity: 0;
-  }
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
-.animate-ping-slow {
-  animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+.animate-marquee {
+  animation: marquee 45s linear infinite;
+}
+
+/* Aged parchment texture overlay */
+.texture-parchment {
+  background-image:
+    radial-gradient(ellipse at 20% 30%, oklch(0.2 0.03 30 / 0.5) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, oklch(0.18 0.04 20 / 0.4) 0%, transparent 50%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 2px,
+      oklch(0.22 0.02 50 / 0.06) 2px,
+      oklch(0.22 0.02 50 / 0.06) 3px
+    );
+}
+
+/* Ornamental frame lines */
+.frame-ornate {
+  border-width: 1px;
+  border-style: solid;
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    inset 0 0 0 4px var(--background),
+    inset 0 0 0 5px var(--border);
 }

@@ -4,241 +4,211 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Header from '@/components/layout/Header';
 import MarketCard from '@/components/market/MarketCard';
-import FilterTags from '@/components/filters/FilterTags';
-import BerlinMap from '@/components/map/BerlinMap';
-import { Market, FilterLayer } from '@/lib/types';
-import { BERLIN_MARKETS, FILTER_LAYERS } from '@/lib/constants';
-import { isMarketOpenNow } from '@/lib/helpers/market-status';
-import { sortMarketsByDistance, getUserLocation } from '@/lib/helpers/distance';
+import { Market } from '@/lib/types';
+import { BERLIN_MARKETS } from '@/lib/constants';
+import { getUpcomingWeekend, getMarketsForDay } from '@/lib/helpers/weekend';
+
+type LiveData = {
+  markets: Market[];
+  fetchedAt: string;
+  sources?: { seed: number; redditSignals: number };
+  recentChatter?: { marketId: string; title: string }[];
+};
 
 export default function Home() {
-  const [markets, setMarkets] = useState<Market[]>([]);
-  const [filteredMarkets, setFilteredMarkets] = useState<Market[]>([]);
-  const [activeFilters, setActiveFilters] = useState<FilterLayer[]>([]);
-  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [markets, setMarkets] = useState<Market[]>(BERLIN_MARKETS);
+  const [fetchedAt, setFetchedAt] = useState<string | null>(null);
+  const [redditCount, setRedditCount] = useState(0);
+  const [chatter, setChatter] = useState<{ marketId: string; title: string }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [showAllMarkets, setShowAllMarkets] = useState(true);
 
   useEffect(() => {
-    setMarkets(BERLIN_MARKETS);
-    setFilteredMarkets(BERLIN_MARKETS);
-    setIsLoading(false);
-  }, []);
-
-  useEffect(() => {
-    const loadLocation = async () => {
+    const loadLive = async () => {
       try {
-        const location = await getUserLocation();
-        setUserLocation(location);
-      } catch {
-        // Silent fail
+        const res = await fetch('/api/markets/live', { cache: 'no-store' });
+        if (res.ok) {
+          const data: LiveData = await res.json();
+          setMarkets(data.markets);
+          setFetchedAt(data.fetchedAt);
+          setRedditCount(data.sources?.redditSignals || 0);
+          setChatter(data.recentChatter || []);
+        }
+      } catch (err) {
+        console.log('[v0] live fetch failed', err);
       }
+      setIsLoading(false);
     };
-    loadLocation();
+    loadLive();
   }, []);
 
-  useEffect(() => {
-    if (userLocation && markets.length > 0) {
-      const sorted = sortMarketsByDistance(markets, userLocation.lat, userLocation.lng);
-      setMarkets(sorted);
-    }
-  }, [userLocation, markets.length]);
+  const weekend = getUpcomingWeekend();
+  const thisWeekendIds = new Set<string>();
+  weekend.forEach((d) =>
+    getMarketsForDay(markets, d.name).forEach((m) => thisWeekendIds.add(m.id))
+  );
+  const otherMarkets = markets.filter((m) => !thisWeekendIds.has(m.id));
 
-  useEffect(() => {
-    if (markets.length === 0) return;
-    
-    let filtered = [...markets];
+  const totalWeekendOpen = weekend.reduce(
+    (sum, d) => sum + getMarketsForDay(markets, d.name).length,
+    0
+  );
 
-    if (searchQuery.trim()) {
-      filtered = filtered.filter(
-        (m) =>
-          m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          m.vibe_tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
-          m.neighborhood.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-
-    if (activeFilters.length > 0) {
-      filtered = filtered.filter((market) => {
-        return activeFilters.some((filter) => {
-          const filterConfig = FILTER_LAYERS[filter];
-          return filterConfig.tags.some((tag) =>
-            [...market.vibe_tags, ...market.category_tags, market.price_level]
-              .map((t) => t.toLowerCase())
-              .includes(tag.toLowerCase())
-          );
-        });
-      });
-    }
-
-    filtered.sort((a, b) => {
-      const aOpen = isMarketOpenNow(a).isOpen ? 0 : 1;
-      const bOpen = isMarketOpenNow(b).isOpen ? 0 : 1;
-      if (aOpen !== bOpen) return aOpen - bOpen;
-      return b.popularity_score - a.popularity_score;
-    });
-
-    setFilteredMarkets(filtered);
-  }, [markets, searchQuery, activeFilters]);
-
-  const openMarkets = filteredMarkets.filter((m) => isMarketOpenNow(m).isOpen);
-  const closedMarkets = filteredMarkets.filter((m) => !isMarketOpenNow(m).isOpen);
-
-  const handleMarketClick = (market: Market) => {
-    const element = document.getElementById(`market-${market.id}`);
-    element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-2 h-2 bg-accent animate-live mx-auto mb-4" />
-          <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Loading</p>
-        </div>
-      </div>
-    );
-  }
+  const fetchedLabel = fetchedAt
+    ? new Date(fetchedAt).toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Europe/Berlin',
+      })
+    : '—';
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background texture-parchment">
       <Header />
 
-      <main className="container mx-auto px-4 py-6 max-w-4xl">
-        {/* Map Section */}
-        <section className="mb-8">
-          <BerlinMap markets={filteredMarkets} onMarketClick={handleMarketClick} />
+      {/* Live Reddit marquee */}
+      {chatter.length > 0 && (
+        <div className="border-b border-border bg-secondary/30 overflow-hidden">
+          <div className="flex whitespace-nowrap animate-marquee py-2">
+            {[...chatter, ...chatter].map((c, i) => (
+              <span
+                key={i}
+                className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground mx-6 shrink-0"
+              >
+                <span className="text-accent mr-2">◈</span>
+                r/berlin &mdash; {c.title.slice(0, 90)}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <main className="container mx-auto px-4 py-10 max-w-4xl">
+        {/* Hero */}
+        <section className="mb-12 text-center">
+          <div className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground mb-5">
+            Anno MMXXVI &mdash; Volume I
+          </div>
+
+          <div className="flex items-center justify-center gap-4 mb-5">
+            <div className="h-px w-12 bg-accent" />
+            <span className="text-accent text-base">✦</span>
+            <div className="h-px w-12 bg-accent" />
+          </div>
+
+          <h2 className="font-serif text-4xl md:text-6xl font-medium tracking-tight text-foreground leading-[0.95] mb-4 text-balance">
+            This Weekend <span className="italic font-light text-accent">in Berlin</span>
+          </h2>
+
+          <p className="text-sm md:text-base text-muted-foreground max-w-xl mx-auto leading-relaxed text-pretty">
+            {isLoading
+              ? 'Summoning the latest tidings from across the city...'
+              : `${totalWeekendOpen} markets will unfurl their wares across ${weekend.length} ${
+                  weekend.length === 1 ? 'day' : 'days'
+                }.`}
+          </p>
+
+          <div className="flex items-center justify-center gap-4 mt-5 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground flex-wrap">
+            <span>Fetched {fetchedLabel}</span>
+            <span className="text-border">|</span>
+            <span>{redditCount} Reddit signals</span>
+            <span className="text-border">|</span>
+            <span>{markets.length} markets tracked</span>
+          </div>
         </section>
 
-        {/* Stats Bar */}
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-border">
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-accent animate-live" />
-              <span className="text-sm">
-                <span className="text-accent font-medium">{openMarkets.length}</span>
-                <span className="text-muted-foreground ml-1">open now</span>
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-1.5 h-1.5 bg-muted-foreground/40" />
-              <span className="text-sm text-muted-foreground">
-                {closedMarkets.length} closed
-              </span>
-            </div>
-          </div>
-          <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
-            {filteredMarkets.length} total
-          </span>
-        </div>
+        {/* Weekend days */}
+        <div className="space-y-14">
+          {weekend.map((day) => {
+            const dayMarkets = getMarketsForDay(markets, day.name);
+            if (dayMarkets.length === 0) return null;
 
-        {/* Search */}
-        <div className="mb-6">
-          <input
-            type="search"
-            placeholder="Search markets, neighborhoods..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-transparent border-b border-border px-0 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-accent transition-colors"
-          />
-        </div>
+            return (
+              <section key={day.name}>
+                <div className="flex items-end justify-between mb-6 gap-4 pb-3 border-b border-border">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-1">
+                      {day.isToday ? 'Today' : day.dateLabel}
+                    </div>
+                    <h3 className="font-serif text-3xl md:text-5xl font-medium text-foreground tracking-tight leading-none flex items-center gap-3 flex-wrap">
+                      {day.name}
+                      {day.isToday && (
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-accent border border-accent px-2 py-1">
+                          <span className="w-1 h-1 bg-accent animate-live" /> Live
+                        </span>
+                      )}
+                    </h3>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="font-serif text-4xl md:text-5xl text-accent leading-none tabular-nums">
+                      {String(dayMarkets.length).padStart(2, '0')}
+                    </div>
+                    <div className="text-[9px] uppercase tracking-[0.25em] text-muted-foreground mt-1">
+                      Markets
+                    </div>
+                  </div>
+                </div>
 
-        {/* Filters */}
-        <div className="mb-8">
-          <FilterTags activeFilters={activeFilters} onFilterChange={setActiveFilters} />
-        </div>
-
-        {/* Toggle View */}
-        <div className="flex gap-4 mb-6">
-          <button
-            onClick={() => setShowAllMarkets(true)}
-            className={`text-xs uppercase tracking-wider pb-1 border-b-2 transition-colors ${
-              showAllMarkets 
-                ? 'text-foreground border-accent' 
-                : 'text-muted-foreground border-transparent hover:text-foreground'
-            }`}
-          >
-            All Markets
-          </button>
-          <button
-            onClick={() => setShowAllMarkets(false)}
-            className={`text-xs uppercase tracking-wider pb-1 border-b-2 transition-colors ${
-              !showAllMarkets 
-                ? 'text-foreground border-accent' 
-                : 'text-muted-foreground border-transparent hover:text-foreground'
-            }`}
-          >
-            Open Only
-          </button>
-        </div>
-
-        {/* Markets List */}
-        {showAllMarkets ? (
-          <section className="space-y-2">
-            {filteredMarkets.map((market) => (
-              <div key={market.id} id={`market-${market.id}`}>
-                <Link href={`/markets/${market.id}`}>
-                  <MarketCard
-                    market={market}
-                    variant={isMarketOpenNow(market).isOpen ? 'open' : 'closed'}
-                    distance={'distance' in market ? (market as unknown as { distance: number }).distance : undefined}
-                  />
-                </Link>
-              </div>
-            ))}
-          </section>
-        ) : (
-          <>
-            {/* Open Markets */}
-            {openMarkets.length > 0 ? (
-              <section className="space-y-2">
-                {openMarkets.map((market) => (
-                  <div key={market.id} id={`market-${market.id}`}>
-                    <Link href={`/markets/${market.id}`}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {dayMarkets.map((market) => (
+                    <Link
+                      key={`${day.name}-${market.id}`}
+                      href={`/markets/${market.id}`}
+                      className="block hover:-translate-y-0.5 transition-transform"
+                    >
                       <MarketCard
                         market={market}
-                        variant="open"
-                        distance={'distance' in market ? (market as unknown as { distance: number }).distance : undefined}
+                        dayName={day.name}
+                        isToday={day.isToday}
                       />
                     </Link>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </section>
-            ) : (
-              <section className="border border-dashed border-border p-12 text-center">
-                <p className="text-foreground mb-1">No markets open right now</p>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Most Berlin flea markets run on weekends
-                </p>
-                <button
-                  onClick={() => setShowAllMarkets(true)}
-                  className="text-sm text-accent hover:underline"
-                >
-                  View all markets
-                </button>
-              </section>
-            )}
-          </>
-        )}
+            );
+          })}
+        </div>
 
-        {/* No results */}
-        {filteredMarkets.length === 0 && (
-          <section className="text-center py-16 border border-dashed border-border">
-            <p className="text-muted-foreground mb-2">No markets match your filters</p>
-            <button 
-              onClick={() => { setSearchQuery(''); setActiveFilters([]); }}
-              className="text-accent text-sm hover:underline"
-            >
-              Clear all filters
-            </button>
+        {/* Other weekday-only markets */}
+        {otherMarkets.length > 0 && (
+          <section className="mt-20 pt-10 border-t border-border">
+            <div className="text-center mb-8">
+              <div className="flex items-center justify-center gap-3 mb-2">
+                <div className="h-px w-8 bg-border" />
+                <span className="text-muted-foreground text-xs">✦</span>
+                <div className="h-px w-8 bg-border" />
+              </div>
+              <h3 className="font-serif text-2xl md:text-3xl font-medium text-foreground">
+                Weekday Markets
+              </h3>
+              <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mt-2">
+                Not open this weekend
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 opacity-70">
+              {otherMarkets.map((m) => {
+                const firstDay = Object.keys(m.weekly_schedule)[0];
+                return (
+                  <Link key={m.id} href={`/markets/${m.id}`} className="block">
+                    <MarketCard market={m} dayName={firstDay} />
+                  </Link>
+                );
+              })}
+            </div>
           </section>
         )}
 
         {/* Footer */}
-        <footer className="mt-16 pb-8 border-t border-border pt-6">
-          <p className="text-[10px] text-muted-foreground/50 uppercase tracking-widest text-center">
-            Flohmarkt data from Berlin
+        <footer className="mt-24 text-center">
+          <div className="flex items-center justify-center gap-4 mb-4">
+            <div className="h-px w-16 bg-border" />
+            <span className="text-accent tracking-widest">✦ ✦ ✦</span>
+            <div className="h-px w-16 bg-border" />
+          </div>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+            A Curated Almanack &mdash; Built in Berlin
+          </p>
+          <p className="text-[10px] font-mono text-muted-foreground/60 mt-2">
+            Live signals via Reddit &middot; Official schedules &middot; Local chatter
           </p>
         </footer>
       </main>
