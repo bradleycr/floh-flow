@@ -86,13 +86,28 @@ export function berlinTimeHHMM(d: Date): string {
   return `${hh.padStart(2, '0')}:${mm.padStart(2, '0')}`;
 }
 
-/** e.g. "Sunday, 22 March 2026" */
+/**
+ * Deterministic long date label for UI.
+ *
+ * We cannot rely on `Intl.DateTimeFormat(...).format()` punctuation: some
+ * server runtimes insert commas while browsers don’t (or vice versa), which
+ * triggers hydration mismatches.
+ *
+ * Output: "Sunday 22 March 2026"
+ */
 export function formatBerlinLongDateWithWeekday(d: Date): string {
-  return new Intl.DateTimeFormat('en-GB', {
+  const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: BERLIN,
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-  }).format(d);
+  }).formatToParts(d);
+
+  const weekday = parts.find((p) => p.type === 'weekday')?.value ?? '';
+  const day = parts.find((p) => p.type === 'day')?.value ?? '';
+  const month = parts.find((p) => p.type === 'month')?.value ?? '';
+  const year = parts.find((p) => p.type === 'year')?.value ?? '';
+
+  return `${weekday} ${day} ${month} ${year}`.replace(/\s+/g, ' ').trim();
 }
