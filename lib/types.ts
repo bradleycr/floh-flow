@@ -40,6 +40,18 @@ export type Market = {
    * Omit for year-round listings (still subject to `closed_dates`).
    */
   months_open?: { start: number; end: number };
+  /**
+   * weekly (default) = every week on listed weekdays.
+   * biweekly_sunday = only every second Sunday from `biweekly_anchor_date` (Berlin).
+   * explicit_dates = only on `operating_dates` (still use weekly_schedule for hours per weekday).
+   */
+  schedule_mode?: 'weekly' | 'biweekly_sunday' | 'explicit_dates';
+  /** Berlin YYYY-MM-DD (a Sunday) when a biweekly run occurs — from organiser calendar. */
+  biweekly_anchor_date?: string;
+  /** When `schedule_mode` is explicit_dates — Berlin YYYY-MM-DD list of open days. */
+  operating_dates?: string[];
+  /** One line from / pointing to the organiser (shown next to hours). */
+  schedule_source_note?: string;
 };
 
 export type MarketHeroImage = {

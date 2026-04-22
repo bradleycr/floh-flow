@@ -40,12 +40,17 @@ export const BERLIN_MARKETS: Market[] = [
     weekly_schedule: {
       Sunday: { open: '10:00', close: '18:00' },
     },
+    schedule_mode: 'biweekly_sunday',
+    /** Confirmed Sunday run aligned with organiser announcements (nowkoelln.de). */
+    biweekly_anchor_date: '2026-03-22',
+    schedule_source_note:
+      'Fortnightly (every 2nd Sunday). Confirmed dates, themes, and stand booking are only on nowkoelln.de.',
     category_tags: ['vintage', 'designer', 'local', 'sustainable'],
     vibe_tags: ['artsy', 'local', 'hipster', 'community'],
     typical_items: ['vintage clothing', 'handmade goods', 'art', 'jewelry'],
     instagram_handle: 'nowkoelln_flowmarkt',
     instagram_hashtag: '#nowkoellnflowmarkt',
-    official_website_url: 'https://www.nowkoelln.de/',
+    official_website_url: 'https://nowkoelln.de/',
     hero_image: {
       url: 'https://upload.wikimedia.org/wikipedia/commons/b/bd/Neuk%C3%B6lln_Maybachufer_Markt-004.jpg',
       source_url:

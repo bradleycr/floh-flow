@@ -17,7 +17,7 @@
 import { Market } from '@/lib/types';
 import {
   isMarketOpenNow,
-  getNextOperatingDay,
+  getNextMarketOpening,
   formatMarketHours,
 } from '@/lib/helpers/market-status';
 import {
@@ -50,7 +50,7 @@ export default function MarketDetail({
   isNewInTown = false,
 }: MarketDetailProps) {
   const { isOpen, statusLabel, confidence } = isMarketOpenNow(market);
-  const nextDay = getNextOperatingDay(market);
+  const nextOpening = getNextMarketOpening(market);
   const statusColor = STATUS_COLORS[statusLabel];
   const hoursVerifyUrl = getHoursVerificationUrl(market);
   const hoursSourceLabel = getHoursSourceLabel(market);
@@ -98,9 +98,9 @@ export default function MarketDetail({
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-3 max-w-xl leading-relaxed">
-              Status uses this page&apos;s stored weekly hours (Berlin time), not
-              a live organiser API. Tap &ldquo;Verify hours&rdquo; to see the
-              source we recommend for ground truth.
+              Open/closed uses Europe/Berlin time and the schedule rules stored here
+              (weekly, fortnightly, seasonal, etc.) — not a live feed from the organiser.
+              Always confirm dates and exceptions on the source linked below.
             </p>
           </div>
 
@@ -165,27 +165,33 @@ export default function MarketDetail({
             {formatMarketHours(market)}
           </pre>
 
-          {!isOpen && nextDay && (
-            <div className="mt-4 pt-4 border-t border-border">
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div>
-                  <p className="text-xs text-muted-foreground font-semibold uppercase mb-1">
-                    Next opening
-                  </p>
-                  <p className="text-sm text-foreground">
-                    {nextDay.day}: {nextDay.hours}
-                  </p>
-                </div>
-                <Button variant="ghost" size="sm" className="h-8 text-xs" asChild>
-                  <a
-                    href={hoursVerifyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Check source ↗
-                  </a>
-                </Button>
-              </div>
+          {nextOpening && (
+            <div className="mt-4 pt-4 border-t border-border space-y-2">
+              <p className="text-xs text-muted-foreground font-semibold uppercase">
+                {isOpen ? 'Next opening after today' : 'Next opening'}
+              </p>
+              <p className="text-base text-foreground font-medium leading-snug">
+                {nextOpening.dateLabelLong}
+              </p>
+              <p className="text-sm font-mono text-muted-foreground">
+                {nextOpening.hours} (Berlin time)
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Source:{' '}
+                <a
+                  href={nextOpening.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent underline-offset-2 hover:underline"
+                >
+                  {nextOpening.sourceHostname}
+                </a>
+              </p>
+              {nextOpening.scheduleNote && (
+                <p className="text-xs text-muted-foreground leading-relaxed border-l-2 border-border pl-3">
+                  {nextOpening.scheduleNote}
+                </p>
+              )}
             </div>
           )}
         </div>

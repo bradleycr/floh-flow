@@ -64,3 +64,35 @@ export function berlinYmdToDate(ymd: string): Date {
   const [y, mo, d] = ymd.split('-').map(Number);
   return new Date(Date.UTC(y, mo - 1, d, 12, 0, 0));
 }
+
+/** English weekday name matching `weekly_schedule` keys, e.g. "Sunday". */
+export function berlinWeekdayLong(d: Date): string {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: BERLIN,
+    weekday: 'long',
+  }).format(d);
+}
+
+/** HH:mm 24h in Berlin (for comparing to schedule strings). */
+export function berlinTimeHHMM(d: Date): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: BERLIN,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(d);
+  const hh = parts.find((p) => p.type === 'hour')?.value ?? '00';
+  const mm = parts.find((p) => p.type === 'minute')?.value ?? '00';
+  return `${hh.padStart(2, '0')}:${mm.padStart(2, '0')}`;
+}
+
+/** e.g. "Sunday, 22 March 2026" */
+export function formatBerlinLongDateWithWeekday(d: Date): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: BERLIN,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(d);
+}
