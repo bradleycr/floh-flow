@@ -183,4 +183,4 @@ This is a prototype/demo app. Feel free to fork, modify, and deploy!
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
